@@ -1,0 +1,3410 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>經典知名遊戲資料夾 - 160款知名遊戲合集</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe, #fce7f3);
+      color: #f8fafc;
+      min-height: 100vh;
+      transition: background 0.35s ease;
+    }
+    .game-canvas {
+      display: block;
+      max-width: 100%;
+      border-radius: 0.75rem;
+      touch-action: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80 px-3 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-2xl shadow-lg">
+          📁
+        </div>
+        <div>
+          <h1 id="appMainTitle" class="text-base sm:text-xl font-extrabold tracking-tight text-white">經典知名遊戲資料夾</h1>
+          <p id="appSubTitle" class="text-[11px] sm:text-xs text-slate-400">160款知名遊戲合集 • 100色主題 • 永久排行</p>
+        </div>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Wallet Balance -->
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-emerald-500/40 flex items-center gap-1.5 shadow">
+          <span class="text-sm">💰</span>
+          <span id="lblWallet" class="text-xs text-slate-400 hidden sm:inline">錢包:</span>
+          <span class="text-xs sm:text-sm font-extrabold font-mono text-emerald-400">$<span id="walletBalanceDisplay">0</span></span>
+        </div>
+
+        <!-- Cheat Mode Toggle -->
+        <button id="btnCheatToggle" onclick="toggleCheatMode()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-bold text-xs sm:text-sm transition">
+          ⚡ 外掛模式: 關
+        </button>
+
+        <!-- Donation & Leaderboard -->
+        <button onclick="openDonationModal()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-bold text-xs sm:text-sm shadow-lg transition flex items-center gap-1.5">
+          <span>💖</span><span id="lblDonationBtn">捐款中心 & 排行</span>
+        </button>
+
+        <!-- Random Play -->
+        <button onclick="launchRandomGame()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+          <span>🎲</span><span id="lblRandomBtn" class="hidden sm:inline">隨機遊玩</span>
+        </button>
+
+        <!-- BGM Toggle -->
+        <button id="btnToggleBgm" onclick="toggleBGM()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-semibold text-xs sm:text-sm transition">
+          🔇 節奏音: 關
+        </button>
+
+        <!-- Settings -->
+        <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-1">
+          <span>⚙️</span><span id="lblSettingsBtn">設定</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main File Explorer Workspace -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 flex flex-col lg:flex-row gap-5">
+    <!-- Left Sidebar -->
+    <aside class="w-full lg:w-64 shrink-0 flex flex-col gap-3">
+      <div class="bg-slate-900/85 backdrop-blur border border-slate-800 rounded-2xl p-3 shadow-lg">
+        <div id="lblSidebarTitle" class="text-xs font-bold uppercase tracking-wider text-slate-400 px-2 mb-2">遊戲資料夾分類</div>
+        <div id="categorySidebar" class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0"></div>
+      </div>
+
+      <div class="bg-slate-900/85 backdrop-blur border border-slate-800 rounded-2xl p-4 hidden lg:block shadow-lg">
+        <div id="lblFolderInfoTitle" class="text-xs font-bold text-indigo-400 mb-1">📂 資料夾說明</div>
+        <p id="lblFolderInfoDesc" class="text-xs text-slate-300 leading-relaxed">
+          點擊任意遊戲圖示即可立即遊玩，遊玩得分將等額累積至錢包，前往「捐款中心」可解鎖 VIP 神作並登上永久排行榜！
+        </p>
+        <div id="recentPlayedLabel" class="mt-3 pt-3 border-t border-slate-800 text-[11px] text-slate-400 truncate">
+          尚未開啟遊戲
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Folder Content Area -->
+    <section class="flex-1 flex flex-col gap-4 min-w-0">
+      <!-- Explorer Path & Search Bar -->
+      <div class="bg-slate-900/85 backdrop-blur border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-300">
+          <span class="text-indigo-400">C:\Games\</span>
+          <span id="breadcrumbCurrent" class="text-white font-bold">全部知名遊戲</span>
+          <span id="itemCountLabel" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-xs font-mono">160 .html</span>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input id="searchInput" oninput="renderFolder()" type="text" placeholder="搜尋遊戲名稱或檔名..." class="flex-1 sm:w-60 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500" />
+          <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button id="btnGrid" onclick="setViewMode('grid')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white transition">圖示</button>
+            <button id="btnList" onclick="setViewMode('list')" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition">清單</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Files Grid / List -->
+      <div id="filesContainer"></div>
+    </section>
+  </main>
+
+  <!-- Game Play Modal -->
+  <div id="gameModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[95vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="modalGameIcon" class="text-2xl">🎮</span>
+          <div class="min-w-0">
+            <h2 id="modalGameTitle" class="text-sm sm:text-base font-extrabold text-white truncate">遊戲名稱</h2>
+            <p id="modalGameFile" class="text-[11px] font-mono text-slate-400 truncate">001_game.html</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnRestartGame" onclick="restartCurrentGame()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">🔄 重玩</button>
+          <button id="btnDownloadGame" onclick="downloadCurrentGameHTML()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">📥 下載 .html</button>
+          <button id="btnCloseGame" onclick="closeGameModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white transition">✕ 關閉</button>
+        </div>
+      </div>
+
+      <!-- HUD Bar -->
+      <div class="px-4 py-2 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-4">
+          <span class="text-slate-400"><span id="lblHudScore">目前得分</span>: <strong id="hudScore" class="text-emerald-400 font-mono text-sm">0</strong></span>
+          <span class="text-slate-400"><span id="lblHudBest">最高紀錄</span>: <strong id="hudBest" class="text-amber-400 font-mono text-sm">0</strong></span>
+        </div>
+        <span id="hudStatus" class="font-semibold text-indigo-300">遊戲進行中</span>
+      </div>
+
+      <!-- Stage -->
+      <div class="flex-1 overflow-y-auto p-4 flex flex-col items-center justify-center bg-slate-950/60">
+        <div id="gameStage" class="w-full flex items-center justify-center"></div>
+        <p id="modalGameDesc" class="mt-3 text-xs text-slate-400 text-center max-w-lg"></p>
+      </div>
+
+      <!-- Touch D-Pad for Mobile -->
+      <div class="px-4 py-2.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between sm:hidden">
+        <div class="grid grid-cols-3 gap-1 w-28">
+          <div></div>
+          <button onclick="triggerVirtualKey('ArrowUp')" class="p-2 rounded-lg bg-slate-800 active:bg-indigo-600 text-center font-bold">▲</button>
+          <div></div>
+          <button onclick="triggerVirtualKey('ArrowLeft')" class="p-2 rounded-lg bg-slate-800 active:bg-indigo-600 text-center font-bold">◀</button>
+          <button onclick="triggerVirtualKey('ArrowDown')" class="p-2 rounded-lg bg-slate-800 active:bg-indigo-600 text-center font-bold">▼</button>
+          <button onclick="triggerVirtualKey('ArrowRight')" class="p-2 rounded-lg bg-slate-800 active:bg-indigo-600 text-center font-bold">▶</button>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="triggerVirtualKey('KeyZ')" class="w-12 h-12 rounded-full bg-amber-600 active:bg-amber-500 font-extrabold text-sm shadow">B</button>
+          <button onclick="triggerVirtualKey('Space')" class="w-12 h-12 rounded-full bg-indigo-600 active:bg-indigo-500 font-extrabold text-sm shadow">A</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donation & Permanent Leaderboard Modal -->
+  <div id="donationModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-pink-900/60 to-indigo-900/60 border-b border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">💖</span>
+          <h2 id="lblDonationModalTitle" class="text-base sm:text-lg font-extrabold text-white">慈善捐款中心 & 永久榮譽排行榜</h2>
+        </div>
+        <button id="btnCloseDonation" onclick="closeDonationModal()" class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">✕ 關閉</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Left: Donation Form & VIP Unlocks -->
+        <div class="flex flex-col gap-4">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400"><span id="lblAvailWallet">可用錢包餘額</span>: <strong class="text-emerald-400 font-mono">$<span id="modalWalletAmt">0</span></strong></span>
+              <span class="text-slate-400"><span id="lblMyDonated">我的累計捐款</span>: <strong class="text-pink-400 font-mono">$<span id="modalMyDonatedAmt">0</span></strong></span>
+            </div>
+
+            <div>
+              <label id="lblDonorName" class="block text-xs font-semibold text-slate-300 mb-1">捐款人姓名（永久留名於排行榜）</label>
+              <input id="donorNameInput" type="text" maxlength="24" placeholder="請輸入您的大名..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-pink-500" />
+            </div>
+
+            <div>
+              <label id="lblDonationAmt" class="block text-xs font-semibold text-slate-300 mb-1">捐款金額（支援數字或中文如：一千、五萬）</label>
+              <input id="donationAmountInput" type="text" placeholder="輸入金額..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono focus:outline-none focus:border-pink-500" />
+              <div class="grid grid-cols-4 gap-1.5 mt-2">
+                <button onclick="setQuickDonation(100)" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200">$100</button>
+                <button onclick="setQuickDonation(500)" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200">$500</button>
+                <button onclick="setQuickDonation(2500)" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200">$2,500</button>
+                <button id="btnDonateAll" onclick="setQuickDonation('all')" class="py-1 rounded-lg bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/40 text-xs font-bold text-amber-300">全捐</button>
+              </div>
+            </div>
+
+            <button id="btnSubmitDonation" onclick="submitDonation()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-extrabold text-sm shadow-lg transition">
+              💝 確認捐款並永久登錄排行
+            </button>
+          </div>
+
+          <!-- VIP Milestones -->
+          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
+            <h3 id="lblVipProgress" class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2.5">👑 捐款解鎖限定 VIP 神作進度</h3>
+            <div id="unlockMilestonesList" class="flex flex-col gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Right: Permanent Leaderboard -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 id="lblLeaderboardTitle" class="text-sm font-extrabold text-white">🏆 永久慈善榮譽排行榜</h3>
+            <span id="lblPermanentSync" class="text-[11px] text-emerald-400">● 永久同步保存</span>
+          </div>
+          <div id="leaderboardContainer" class="flex-1 overflow-y-auto flex flex-col gap-2 max-h-96 pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (100 Bright Themes + More Vibrant/Dark Colors + 12 Languages + BGM) -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <h2 id="lblSettingsModalTitle" class="text-base sm:text-lg font-extrabold text-white">⚙️ 系統設定中心</h2>
+        <button id="btnCloseSettings" onclick="closeSettingsModal()" class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">✕ 關閉</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 flex flex-col gap-5">
+        <!-- Language Selection (12 Languages) -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
+          <label id="lblLanguageSelect" class="block text-sm font-bold text-white mb-2">🌐 介面語言選擇 (Language - 12 國語言)</label>
+          <select id="languageSelect" onchange="changeLanguage(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="zh-TW">繁體中文 (Traditional Chinese)</option>
+            <option value="zh-CN">简体中文 (Simplified Chinese)</option>
+            <option value="en">English (英語)</option>
+            <option value="ja">日本語 (Japanese)</option>
+            <option value="ko">한국어 (Korean)</option>
+            <option value="es">Español (Spanish)</option>
+            <option value="fr">Français (French)</option>
+            <option value="de">Deutsch (German)</option>
+            <option value="pt">Português (Portuguese)</option>
+            <option value="ru">Русский (Russian)</option>
+            <option value="vi">Tiếng Việt (Vietnamese)</option>
+            <option value="th">ไทย (Thai)</option>
+          </select>
+        </div>
+
+        <!-- Rhythm BGM Control -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div id="lblBgmTitle" class="text-sm font-bold text-white">🎵 動感節奏背景音樂</div>
+            <div class="text-xs text-slate-400"><span id="lblBgmStylePrefix">目前曲風</span>：<span id="bgmStyleLabel" class="text-cyan-400 font-semibold">電子動感節拍</span></div>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnBgmToggleModal" onclick="toggleBGM()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">開關音樂</button>
+            <button id="btnBgmStyleModal" onclick="cycleBgmStyle()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300">切換曲風</button>
+          </div>
+        </div>
+
+        <!-- 100 Bright Background Colors + "More Colors" (Vibrant & Dark) -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span id="lblBgColorTitle" class="text-sm font-bold text-white">☀️ 亮色系背景主題（100 種精選亮彩）</span>
+              <span id="lblAutoSaveHint" class="block text-[11px] text-slate-400">點擊色塊立即套用並自動永久保存</span>
+            </div>
+            <button id="btnMoreColorsToggle" onclick="toggleMoreColorsPanel()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-fuchsia-600 via-rose-500 to-amber-500 hover:opacity-95 text-white text-xs font-extrabold shadow-lg transition flex items-center gap-1.5">
+              <span>🎨</span><span id="lblMoreColorsBtn">更多色彩 (鮮豔 / 暗色系)</span>
+            </button>
+          </div>
+
+          <!-- 100 Bright Colors Grid -->
+          <div id="bgColorGrid" class="grid grid-cols-10 gap-1.5 max-h-52 overflow-y-auto p-1"></div>
+
+          <!-- Expandable More Colors Section (60 Vibrant + 60 Dark) -->
+          <div id="moreColorsPanel" class="hidden pt-3 border-t border-slate-800 flex-col gap-4">
+            <div>
+              <div id="lblVibrantSection" class="text-xs font-extrabold text-amber-300 mb-2">🌈 高飽和鮮豔霓虹色彩（60 種）</div>
+              <div id="vibrantColorGrid" class="grid grid-cols-10 gap-1.5 max-h-40 overflow-y-auto p-1"></div>
+            </div>
+            <div>
+              <div id="lblDarkSection" class="text-xs font-extrabold text-indigo-300 mb-2">🌙 深邃質感暗色系（60 種）</div>
+              <div id="darkColorGrid" class="grid grid-cols-10 gap-1.5 max-h-40 overflow-y-auto p-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+<script>
+  // Pure Static HTML Local Storage & Backup Management
+  const LEADERBOARD_LOCAL_KEY = 'gameos_permanent_donors_v2';
+
+  function loadLocalBoardRaw() {
+    try {
+      const raw = localStorage.getItem(LEADERBOARD_LOCAL_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    try {
+      if (window.name && window.name.startsWith('GAMEOS_STATE:')) {
+        const parsed = JSON.parse(window.name.slice('GAMEOS_STATE:'.length));
+        if (parsed && Array.isArray(parsed.leaderboard)) return parsed.leaderboard;
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function saveLocalBoardRaw(list) {
+    try {
+      localStorage.setItem(LEADERBOARD_LOCAL_KEY, JSON.stringify(list));
+    } catch (e) {}
+    try {
+      let existing = {};
+      if (window.name && window.name.startsWith('GAMEOS_STATE:')) {
+        existing = JSON.parse(window.name.slice('GAMEOS_STATE:'.length)) || {};
+      }
+      existing.leaderboard = list;
+      window.name = 'GAMEOS_STATE:' + JSON.stringify(existing);
+    } catch (e) {}
+  }
+
+  window.loadLocalLeaderboard = loadLocalBoardRaw;
+  window.saveLocalLeaderboard = saveLocalBoardRaw;
+</script>
+
+<script>
+// ============================================================================
+// 1. SETTINGS, 220 THEMES (100 BRIGHT + 60 VIBRANT + 60 DARK), 12 LANGUAGES & BGM
+// ============================================================================
+let currentCat = 'all';
+let viewMode = 'grid';
+let currentGame = null;
+let activeCleanup = null;
+let lastTrackedGameScore = 0;
+
+let walletBalance = 0;
+let myTotalDonated = 0;
+let savedDonorName = '';
+let highScores = {};
+let leaderboardList = [];
+let cheatModeEnabled = false;
+
+let currentLang = 'zh-TW';
+let selectedBgIndex = 0;
+let moreColorsExpanded = false;
+let bgmEnabled = false;
+let bgmStyleIndex = 0;
+let soundEnabled = true;
+
+const I18N = {
+  'zh-TW': {
+    title: '經典知名遊戲資料夾',
+    subtitle: '161款知名遊戲合集 • 220色亮彩主題 • 12語永久排行',
+    wallet: '錢包:',
+    cheatOn: '⚡ 外掛模式: 開',
+    cheatOff: '⚡ 外掛模式: 關',
+    donationBtn: '捐款中心 & 排行',
+    randomBtn: '隨機遊玩',
+    bgmOn: '🎵 節奏音: 開',
+    bgmOff: '🔇 節奏音: 關',
+    settingsBtn: '設定',
+    sidebarTitle: '遊戲資料夾分類',
+    folderInfoTitle: '📂 資料夾說明',
+    folderInfoDesc: '點擊任意遊戲圖示即可立即遊玩，遊玩得分將等額累積至錢包，前往「捐款中心」可解鎖 VIP 神作並登上永久排行榜！',
+    notPlayedYet: '尚未開啟遊戲',
+    recentPrefix: '最近開啟：',
+    searchPlaceholder: '搜尋遊戲名稱或檔名...',
+    viewGrid: '圖示',
+    viewList: '清單',
+    restartBtn: '🔄 重玩',
+    downloadBtn: '📥 下載 .html',
+    closeBtn: '✕ 關閉',
+    hudScore: '目前得分',
+    hudBest: '最高紀錄',
+    gamePlaying: '遊戲進行中',
+    openBtn: '開啟',
+    needDonate: '需捐',
+    unlockSuffix: '解鎖',
+    unlockedDone: '✅ 已解鎖',
+    donationModalTitle: '慈善捐款中心 & 永久榮譽排行榜',
+    availWallet: '可用錢包餘額',
+    myDonated: '我的累計捐款',
+    donorNameLabel: '捐款人姓名（永久留名於排行榜）',
+    donorNamePlaceholder: '請輸入您的大名...',
+    donationAmtLabel: '捐款金額（支援數字或中文如：一千、五萬）',
+    donationAmtPlaceholder: '輸入金額...',
+    donateAll: '全捐',
+    submitDonation: '💝 確認捐款並永久登錄排行',
+    vipProgress: '👑 捐款解鎖限定 VIP 神作進度',
+    leaderboardTitle: '🏆 永久慈善榮譽排行榜',
+    permanentSync: '● 永久同步保存',
+    emptyBoard: '目前尚無捐款紀錄，成為第一位慈善榜首吧！',
+    settingsModalTitle: '⚙️ 系統設定中心',
+    languageLabel: '🌐 介面語言選擇 (12 國語言)',
+    bgmTitle: '🎵 動感節奏背景音樂',
+    bgmStylePrefix: '目前曲風',
+    bgmToggleModal: '開關音樂',
+    bgmStyleModal: '切換曲風',
+    bgColorTitle: '☀️ 亮色系背景主題（100 種精選亮彩）',
+    autoSaveHint: '點擊色塊立即套用並自動永久保存',
+    moreColorsBtn: '更多色彩 (鮮豔 / 暗色系)',
+    hideMoreColorsBtn: '收起更多色彩',
+    vibrantSection: '🌈 高飽和鮮豔霓虹色彩（60 種）',
+    darkSection: '🌙 深邃質感暗色系（60 種）',
+    cats: {
+      all: '全部知名遊戲',
+      custom3d: '⭐ 專屬自訂3D大作',
+      vip: '捐款解鎖神作',
+      arcade: '街機與迷宮',
+      puzzle: '方塊與消除',
+      action: '射擊與動作',
+      board: '棋類與桌遊',
+      logic: '益智與解謎',
+      cards: '紙牌與骰子',
+      sandbox: '節奏與沙盒'
+    }
+  },
+  'zh-CN': {
+    title: '经典知名游戏文件夹',
+    subtitle: '160款知名游戏合集 • 220色亮彩主题 • 12语永久排行',
+    wallet: '钱包:',
+    cheatOn: '⚡ 外挂模式: 开',
+    cheatOff: '⚡ 外挂模式: 关',
+    donationBtn: '捐款中心 & 排行',
+    randomBtn: '随机游玩',
+    bgmOn: '🎵 节奏音: 开',
+    bgmOff: '🔇 节奏音: 关',
+    settingsBtn: '设置',
+    sidebarTitle: '游戏文件夹分类',
+    folderInfoTitle: '📂 文件夹说明',
+    folderInfoDesc: '点击任意游戏图标即可立即游玩，游玩得分将等额累积至钱包，前往“捐款中心”可解锁 VIP 神作并登上永久排行榜！',
+    notPlayedYet: '尚未开启游戏',
+    recentPrefix: '最近开启：',
+    searchPlaceholder: '搜索游戏名称或文件名...',
+    viewGrid: '图标',
+    viewList: '列表',
+    restartBtn: '🔄 重玩',
+    downloadBtn: '📥 下载 .html',
+    closeBtn: '✕ 关闭',
+    hudScore: '当前得分',
+    hudBest: '最高纪录',
+    gamePlaying: '游戏进行中',
+    openBtn: '打开',
+    needDonate: '需捐',
+    unlockSuffix: '解锁',
+    unlockedDone: '✅ 已解锁',
+    donationModalTitle: '慈善捐款中心 & 永久荣誉排行榜',
+    availWallet: '可用钱包余额',
+    myDonated: '我的累计捐款',
+    donorNameLabel: '捐款人姓名（永久留名于排行榜）',
+    donorNamePlaceholder: '请输入您的大名...',
+    donationAmtLabel: '捐款金额（支持数字或中文如：一千、五万）',
+    donationAmtPlaceholder: '输入金额...',
+    donateAll: '全捐',
+    submitDonation: '💝 确认捐款并永久登录排行',
+    vipProgress: '👑 捐款解锁限定 VIP 神作进度',
+    leaderboardTitle: '🏆 永久慈善荣誉排行榜',
+    permanentSync: '● 永久同步保存',
+    emptyBoard: '目前尚无捐款记录，成为第一位慈善榜首吧！',
+    settingsModalTitle: '⚙️ 系统设置中心',
+    languageLabel: '🌐 界面语言选择 (12 国语言)',
+    bgmTitle: '🎵 动感节奏背景音乐',
+    bgmStylePrefix: '当前曲风',
+    bgmToggleModal: '开关音乐',
+    bgmStyleModal: '切换曲风',
+    bgColorTitle: '☀️ 亮色系背景主题（100 种精选亮彩）',
+    autoSaveHint: '点击色块立即应用并自动永久保存',
+    moreColorsBtn: '更多色彩 (鲜艳 / 暗色系)',
+    hideMoreColorsBtn: '收起更多色彩',
+    vibrantSection: '🌈 高饱和鲜艳霓虹色彩（60 种）',
+    darkSection: '🌙 深邃质感暗色系（60 种）',
+    cats: {
+      all: '全部知名游戏',
+      custom3d: '⭐ 专属自订3D大作',
+      vip: '捐款解锁神作',
+      arcade: '街机与迷宫',
+      puzzle: '方块与消除',
+      action: '射击与动作',
+      board: '棋类与桌游',
+      logic: '益智与解谜',
+      cards: '纸牌与骰子',
+      sandbox: '节奏与沙盒'
+    }
+  },
+  'en': {
+    title: 'Classic Games Folder',
+    subtitle: '160 Famous Games • 220 Bright & Vivid Themes • Global Board',
+    wallet: 'Wallet:',
+    cheatOn: '⚡ Cheat Mode: ON',
+    cheatOff: '⚡ Cheat Mode: OFF',
+    donationBtn: 'Donate & Rank',
+    randomBtn: 'Random Play',
+    bgmOn: '🎵 Rhythm: ON',
+    bgmOff: '🔇 Rhythm: OFF',
+    settingsBtn: 'Settings',
+    sidebarTitle: 'GAME FOLDERS',
+    folderInfoTitle: '📂 Folder Guide',
+    folderInfoDesc: 'Click any game icon to play immediately. Your game scores convert 1:1 into wallet cash. Visit Donate & Rank to unlock VIP classics!',
+    notPlayedYet: 'No game opened yet',
+    recentPrefix: 'Last opened: ',
+    searchPlaceholder: 'Search game title or filename...',
+    viewGrid: 'Icons',
+    viewList: 'List',
+    restartBtn: '🔄 Restart',
+    downloadBtn: '📥 Save .html',
+    closeBtn: '✕ Close',
+    hudScore: 'Score',
+    hudBest: 'Best',
+    gamePlaying: 'Playing',
+    openBtn: 'Open',
+    needDonate: 'Donate',
+    unlockSuffix: 'to Unlock',
+    unlockedDone: '✅ Unlocked',
+    donationModalTitle: 'Charity Center & Permanent Leaderboard',
+    availWallet: 'Available Wallet',
+    myDonated: 'My Total Donated',
+    donorNameLabel: 'Donor Name (Saved Permanently on Leaderboard)',
+    donorNamePlaceholder: 'Enter your name...',
+    donationAmtLabel: 'Donation Amount',
+    donationAmtPlaceholder: 'Enter amount...',
+    donateAll: 'Max',
+    submitDonation: '💝 Donate & Join Permanent Leaderboard',
+    vipProgress: '👑 VIP Game Unlock Milestones',
+    leaderboardTitle: '🏆 Permanent Honor Leaderboard',
+    permanentSync: '● Permanently Synced',
+    emptyBoard: 'No donations yet. Be the #1 donor on the board!',
+    settingsModalTitle: '⚙️ System Settings',
+    languageLabel: '🌐 Interface Language (12 Languages)',
+    bgmTitle: '🎵 Rhythm Background Music',
+    bgmStylePrefix: 'Current Style',
+    bgmToggleModal: 'Toggle BGM',
+    bgmStyleModal: 'Switch Beat',
+    bgColorTitle: '☀️ Bright Background Themes (100 Light Colors)',
+    autoSaveHint: 'Click any swatch to apply & save automatically',
+    moreColorsBtn: 'More Colors (Vibrant & Dark)',
+    hideMoreColorsBtn: 'Hide More Colors',
+    vibrantSection: '🌈 High-Saturation Vibrant Colors (60 Themes)',
+    darkSection: '🌙 Deep Sleek Dark Colors (60 Themes)',
+    cats: {
+      all: 'All Famous Games',
+      custom3d: '⭐ Custom 3D Hits',
+      vip: 'VIP Unlockables',
+      arcade: 'Arcade & Maze',
+      puzzle: 'Blocks & Match',
+      action: 'Shooter & Action',
+      board: 'Board & Strategy',
+      logic: 'Logic & Brain',
+      cards: 'Cards & Dice',
+      sandbox: 'Rhythm & Sandbox'
+    }
+  },
+  'ja': {
+    title: '名作ゲームフォルダ',
+    subtitle: '160種類の名作ゲーム • 220色テーマ • 永久ランキング',
+    wallet: '所持金:',
+    cheatOn: '⚡ チート: ON',
+    cheatOff: '⚡ チート: OFF',
+    donationBtn: '寄付 & ランキング',
+    randomBtn: 'ランダム',
+    bgmOn: '🎵 リズム: ON',
+    bgmOff: '🔇 リズム: OFF',
+    settingsBtn: '設定',
+    sidebarTitle: 'ゲームカテゴリ',
+    folderInfoTitle: '📂 フォルダ案内',
+    folderInfoDesc: 'アイコンをクリックしてすぐにプレイ！獲得スコアはそのまま所持金になり、寄付でVIPゲームを解放できます。',
+    notPlayedYet: '未プレイ',
+    recentPrefix: '最近のプレイ: ',
+    searchPlaceholder: 'ゲーム名・ファイル名検索...',
+    viewGrid: 'アイコン',
+    viewList: 'リスト',
+    restartBtn: '🔄 リトライ',
+    downloadBtn: '📥 保存 .html',
+    closeBtn: '✕ 閉じる',
+    hudScore: 'スコア',
+    hudBest: 'ベスト',
+    gamePlaying: 'プレイ中',
+    openBtn: '開く',
+    needDonate: '寄付',
+    unlockSuffix: 'で解放',
+    unlockedDone: '✅ 解放済み',
+    donationModalTitle: 'チャリティ寄付 & 永久ランキング',
+    availWallet: '利用可能残高',
+    myDonated: '累計寄付額',
+    donorNameLabel: '寄付者名（ランキングに永久保存）',
+    donorNamePlaceholder: 'お名前を入力...',
+    donationAmtLabel: '寄付金額',
+    donationAmtPlaceholder: '金額を入力...',
+    donateAll: '全額',
+    submitDonation: '💝 寄付してランキングに登録',
+    vipProgress: '👑 VIP限定ゲーム解放進捗',
+    leaderboardTitle: '🏆 永久チャリティランキング',
+    permanentSync: '● 永久同期保存',
+    emptyBoard: 'まだ寄付記録がありません。最初の1位になろう！',
+    settingsModalTitle: '⚙️ システム設定',
+    languageLabel: '🌐 言語選択 (12言語対応)',
+    bgmTitle: '🎵 リズムBGM',
+    bgmStylePrefix: 'スタイル',
+    bgmToggleModal: 'BGM切替',
+    bgmStyleModal: '曲風変更',
+    bgColorTitle: '☀️ 明るい背景テーマ（100色）',
+    autoSaveHint: 'クリックで即適用＆自動永久保存',
+    moreColorsBtn: 'もっと見る (鮮やか / ダーク)',
+    hideMoreColorsBtn: '閉じる',
+    vibrantSection: '🌈 ビビッド・ネオンカラー（60色）',
+    darkSection: '🌙 ダーク系カラー（60色）',
+    cats: {
+      all: 'すべての名作',
+      custom3d: '⭐ 自作3D名作',
+      vip: 'VIP限定ゲーム',
+      arcade: 'アーケード・迷路',
+      puzzle: 'パズル・落ち物',
+      action: 'シューティング',
+      board: 'ボードゲーム',
+      logic: '脳トレ・論理',
+      cards: 'トランプ・ダイス',
+      sandbox: 'リズム・サンドボックス'
+    }
+  },
+  'ko': {
+    title: '고전 명작 게임 폴더',
+    subtitle: '160종 인기 게임 • 220가지 밝은 테마 • 영구 랭킹',
+    wallet: '지갑:',
+    cheatOn: '⚡ 치트 모드: 켜짐',
+    cheatOff: '⚡ 치트 모드: 꺼짐',
+    donationBtn: '기부 & 랭킹',
+    randomBtn: '랜덤 플레이',
+    bgmOn: '🎵 리듬음: 켜짐',
+    bgmOff: '🔇 리듬음: 꺼짐',
+    settingsBtn: '설정',
+    sidebarTitle: '게임 폴더 분류',
+    folderInfoTitle: '📂 폴더 안내',
+    folderInfoDesc: '게임 아이콘을 클릭하면 바로 실행됩니다. 획득한 점수는 지갑 머니로 적립되며 기부 시 VIP 게임이 해금됩니다!',
+    notPlayedYet: '실행한 게임 없음',
+    recentPrefix: '최근 실행: ',
+    searchPlaceholder: '게임 이름 또는 파일명 검색...',
+    viewGrid: '아이콘',
+    viewList: '목록',
+    restartBtn: '🔄 다시하기',
+    downloadBtn: '📥 저장 .html',
+    closeBtn: '✕ 닫기',
+    hudScore: '현재 점수',
+    hudBest: '최고 기록',
+    gamePlaying: '게임 진행 중',
+    openBtn: '열기',
+    needDonate: '기부',
+    unlockSuffix: '해금',
+    unlockedDone: '✅ 해금 완료',
+    donationModalTitle: '자선 기부 센터 & 영구 명예 랭킹',
+    availWallet: '보유 지갑 잔액',
+    myDonated: '나의 누적 기부액',
+    donorNameLabel: '기부자 이름 (랭킹에 영구 보존)',
+    donorNamePlaceholder: '이름을 입력하세요...',
+    donationAmtLabel: '기부 금액',
+    donationAmtPlaceholder: '금액 입력...',
+    donateAll: '전액',
+    submitDonation: '💝 기부하고 영구 랭킹 등록',
+    vipProgress: '👑 VIP 한정 명작 해금 현황',
+    leaderboardTitle: '🏆 영구 자선 명예 랭킹',
+    permanentSync: '● 영구 동기화 저장',
+    emptyBoard: '아직 기부 기록이 없습니다. 첫 번째 1위가 되어보세요!',
+    settingsModalTitle: '⚙️ 시스템 설정',
+    languageLabel: '🌐 인터페이스 언어 선택 (12개국어)',
+    bgmTitle: '🎵 리듬 배경음악',
+    bgmStylePrefix: '현재 스타일',
+    bgmToggleModal: '음악 켜기/끄기',
+    bgmStyleModal: '비트 변경',
+    bgColorTitle: '☀️ 밝은 배경 테마 (100가지 라이트 컬러)',
+    autoSaveHint: '색상을 클릭하면 즉시 적용 및 영구 저장됩니다',
+    moreColorsBtn: '더 많은 색상 (선명 / 다크)',
+    hideMoreColorsBtn: '추가 색상 접기',
+    vibrantSection: '🌈 고채도 비비드 컬러 (60종)',
+    darkSection: '🌙 딥 다크 테마 컬러 (60종)',
+    cats: {
+      all: '전체 명작 게임',
+      custom3d: '⭐ 전용 3D 대작',
+      vip: 'VIP 해금 게임',
+      arcade: '아케이드 & 미로',
+      puzzle: '블록 & 퍼즐',
+      action: '슈팅 & 액션',
+      board: '보드 & 전략',
+      logic: '두뇌 & 추리',
+      cards: '카드 & 주사위',
+      sandbox: '리듬 & 샌드박스'
+    }
+  },
+  'es': {
+    title: 'Carpeta de Juegos Clásicos',
+    subtitle: '160 Juegos Famosos • 220 Temas Brillantes • Ranking Global',
+    wallet: 'Cartera:',
+    cheatOn: '⚡ Trucos: ON',
+    cheatOff: '⚡ Trucos: OFF',
+    donationBtn: 'Donar y Ranking',
+    randomBtn: 'Aleatorio',
+    bgmOn: '🎵 Ritmo: ON',
+    bgmOff: '🔇 Ritmo: OFF',
+    settingsBtn: 'Ajustes',
+    sidebarTitle: 'CATEGORÍAS',
+    folderInfoTitle: '📂 Guía de Carpeta',
+    folderInfoDesc: 'Haz clic en cualquier juego para jugar al instante. Tus puntos se suman a tu cartera para desbloquear juegos VIP.',
+    notPlayedYet: 'Ningún juego abierto',
+    recentPrefix: 'Último: ',
+    searchPlaceholder: 'Buscar juego o archivo...',
+    viewGrid: 'Iconos',
+    viewList: 'Lista',
+    restartBtn: '🔄 Reiniciar',
+    downloadBtn: '📥 Bajar .html',
+    closeBtn: '✕ Cerrar',
+    hudScore: 'Puntos',
+    hudBest: 'Récord',
+    gamePlaying: 'Jugando',
+    openBtn: 'Abrir',
+    needDonate: 'Donar',
+    unlockSuffix: 'Desbloquear',
+    unlockedDone: '✅ Desbloqueado',
+    donationModalTitle: 'Centro de Donaciones y Ranking Permanente',
+    availWallet: 'Saldo Disponible',
+    myDonated: 'Total Donado',
+    donorNameLabel: 'Nombre del Donante',
+    donorNamePlaceholder: 'Tu nombre...',
+    donationAmtLabel: 'Cantidad a Donar',
+    donationAmtPlaceholder: 'Cantidad...',
+    donateAll: 'Todo',
+    submitDonation: '💝 Donar y Entrar al Ranking',
+    vipProgress: '👑 Progreso de Juegos VIP',
+    leaderboardTitle: '🏆 Ranking Permanente de Honor',
+    permanentSync: '● Guardado Permanente',
+    emptyBoard: 'Aún no hay donaciones. ¡Sé el primero!',
+    settingsModalTitle: '⚙️ Configuración del Sistema',
+    languageLabel: '🌐 Idioma de Interfaz (12 Idiomas)',
+    bgmTitle: '🎵 Música Rítmica de Fondo',
+    bgmStylePrefix: 'Estilo',
+    bgmToggleModal: 'Activar/Desactivar',
+    bgmStyleModal: 'Cambiar Ritmo',
+    bgColorTitle: '☀️ Temas Claros y Brillantes (100 Colores)',
+    autoSaveHint: 'Haz clic para aplicar y guardar automáticamente',
+    moreColorsBtn: 'Más Colores (Vivos y Oscuros)',
+    hideMoreColorsBtn: 'Ocultar Colores',
+    vibrantSection: '🌈 Colores Vivos Neón (60 Temas)',
+    darkSection: '🌙 Colores Oscuros Elegantes (60 Temas)',
+    cats: {
+      all: 'Todos los Juegos',
+      custom3d: '⭐ Juegos 3D Propios',
+      vip: 'Juegos VIP',
+      arcade: 'Arcade y Laberintos',
+      puzzle: 'Bloques y Puzles',
+      action: 'Acción y Disparos',
+      board: 'Juegos de Mesa',
+      logic: 'Lógica y Mente',
+      cards: 'Cartas y Dados',
+      sandbox: 'Ritmo y Sandbox'
+    }
+  },
+  'fr': {
+    title: 'Dossier de Jeux Classiques',
+    subtitle: '160 Jeux Célèbres • 220 Thèmes Lumineux • Classement',
+    wallet: 'Solde:',
+    cheatOn: '⚡ Triche: ON',
+    cheatOff: '⚡ Triche: OFF',
+    donationBtn: 'Dons & Classement',
+    randomBtn: 'Aléatoire',
+    bgmOn: '🎵 Rythme: ON',
+    bgmOff: '🔇 Rythme: OFF',
+    settingsBtn: 'Paramètres',
+    sidebarTitle: 'CATÉGORIES',
+    folderInfoTitle: '📂 Info Dossier',
+    folderInfoDesc: 'Cliquez sur un jeu pour jouer immédiatement. Vos scores deviennent de l’argent pour débloquer des jeux VIP !',
+    notPlayedYet: 'Aucun jeu ouvert',
+    recentPrefix: 'Récent : ',
+    searchPlaceholder: 'Rechercher un jeu...',
+    viewGrid: 'Icônes',
+    viewList: 'Liste',
+    restartBtn: '🔄 Rejouer',
+    downloadBtn: '📥 Sauver .html',
+    closeBtn: '✕ Fermer',
+    hudScore: 'Score',
+    hudBest: 'Record',
+    gamePlaying: 'En cours',
+    openBtn: 'Ouvrir',
+    needDonate: 'Donner',
+    unlockSuffix: 'Débloquer',
+    unlockedDone: '✅ Débloqué',
+    donationModalTitle: 'Centre de Dons & Classement Permanent',
+    availWallet: 'Solde Disponible',
+    myDonated: 'Mes Dons Totaux',
+    donorNameLabel: 'Nom du Donateur',
+    donorNamePlaceholder: 'Entrez votre nom...',
+    donationAmtLabel: 'Montant du Don',
+    donationAmtPlaceholder: 'Montant...',
+    donateAll: 'Max',
+    submitDonation: '💝 Faire un Don',
+    vipProgress: '👑 Progression des Jeux VIP',
+    leaderboardTitle: '🏆 Classement Permanent',
+    permanentSync: '● Sauvegarde Permanente',
+    emptyBoard: 'Aucun don pour le moment. Soyez le premier !',
+    settingsModalTitle: '⚙️ Paramètres Système',
+    languageLabel: '🌐 Langue de l’interface (12 Langues)',
+    bgmTitle: '🎵 Musique Rythmée',
+    bgmStylePrefix: 'Style actuel',
+    bgmToggleModal: 'Activer/Couper',
+    bgmStyleModal: 'Changer Style',
+    bgColorTitle: '☀️ Thèmes Clairs et Lumineux (100 Couleurs)',
+    autoSaveHint: 'Cliquez pour appliquer et sauvegarder',
+    moreColorsBtn: 'Plus de Couleurs (Vifs / Sombres)',
+    hideMoreColorsBtn: 'Masquer',
+    vibrantSection: '🌈 Couleurs Vives Néon (60 Thèmes)',
+    darkSection: '🌙 Couleurs Sombres (60 Thèmes)',
+    cats: {
+      all: 'Tous les Jeux',
+      custom3d: '⭐ Jeux 3D Perso',
+      vip: 'Jeux VIP',
+      arcade: 'Arcade & Labyrinthe',
+      puzzle: 'Blocs & Puzzle',
+      action: 'Action & Tir',
+      board: 'Jeux de Plateau',
+      logic: 'Logique',
+      cards: 'Cartes & Dés',
+      sandbox: 'Rythme & Sandbox'
+    }
+  },
+  'de': {
+    title: 'Klassiker-Spieleordner',
+    subtitle: '160 Bekannte Spiele • 220 Helle Themen • Bestenliste',
+    wallet: 'Konto:',
+    cheatOn: '⚡ Cheat: AN',
+    cheatOff: '⚡ Cheat: AUS',
+    donationBtn: 'Spenden & Rangliste',
+    randomBtn: 'Zufallsspiel',
+    bgmOn: '🎵 Rhythmus: AN',
+    bgmOff: '🔇 Rhythmus: AUS',
+    settingsBtn: 'Einstellungen',
+    sidebarTitle: 'SPIELKATEGORIEN',
+    folderInfoTitle: '📂 Ordner-Info',
+    folderInfoDesc: 'Klicke auf ein Spiel, um sofort zu starten. Deine Punkte werden zu Guthaben für VIP-Spiele!',
+    notPlayedYet: 'Noch kein Spiel geöffnet',
+    recentPrefix: 'Zuletzt: ',
+    searchPlaceholder: 'Spiel suchen...',
+    viewGrid: 'Symbole',
+    viewList: 'Liste',
+    restartBtn: '🔄 Neustart',
+    downloadBtn: '📥 .html laden',
+    closeBtn: '✕ Schließen',
+    hudScore: 'Punkte',
+    hudBest: 'Rekord',
+    gamePlaying: 'Läuft',
+    openBtn: 'Start',
+    needDonate: 'Spende',
+    unlockSuffix: 'Freischalten',
+    unlockedDone: '✅ Freigeschaltet',
+    donationModalTitle: 'Spendenzentrum & Dauerhafte Bestenliste',
+    availWallet: 'Verfügbares Guthaben',
+    myDonated: 'Meine Spenden',
+    donorNameLabel: 'Name des Spenders',
+    donorNamePlaceholder: 'Name eingeben...',
+    donationAmtLabel: 'Spendenbetrag',
+    donationAmtPlaceholder: 'Betrag...',
+    donateAll: 'Alles',
+    submitDonation: '💝 Spenden & Eintragen',
+    vipProgress: '👑 VIP-Spiele Fortschritt',
+    leaderboardTitle: '🏆 Dauerhafte Ehrenliste',
+    permanentSync: '● Dauerhaft Gespeichert',
+    emptyBoard: 'Noch keine Spenden vorhanden!',
+    settingsModalTitle: '⚙️ Systemeinstellungen',
+    languageLabel: '🌐 Sprache wählen (12 Sprachen)',
+    bgmTitle: '🎵 Hintergrundmusik',
+    bgmStylePrefix: 'Stil',
+    bgmToggleModal: 'Musik An/Aus',
+    bgmStyleModal: 'Beat wechseln',
+    bgColorTitle: '☀️ Helle Hintergrundfarben (100 Themen)',
+    autoSaveHint: 'Klicken zum Anwenden & Speichern',
+    moreColorsBtn: 'Mehr Farben (Bunt / Dunkel)',
+    hideMoreColorsBtn: 'Ausblenden',
+    vibrantSection: '🌈 Leuchtende Neonfarben (60 Themen)',
+    darkSection: '🌙 Dunkle Themenfarben (60 Themen)',
+    cats: {
+      all: 'Alle Spiele',
+      custom3d: '⭐ Eigene 3D-Spiele',
+      vip: 'VIP-Spiele',
+      arcade: 'Arcade & Labyrinth',
+      puzzle: 'Blöcke & Puzzle',
+      action: 'Action & Shooter',
+      board: 'Brettspiele',
+      logic: 'Logik & Rätsel',
+      cards: 'Karten & Würfel',
+      sandbox: 'Rhythmus & Sandbox'
+    }
+  },
+  'pt': {
+    title: 'Pasta de Jogos Clássicos',
+    subtitle: '160 Jogos Famosos • 220 Temas Claros • Ranking Global',
+    wallet: 'Carteira:',
+    cheatOn: '⚡ Cheat: ON',
+    cheatOff: '⚡ Cheat: OFF',
+    donationBtn: 'Doar e Ranking',
+    randomBtn: 'Aleatório',
+    bgmOn: '🎵 Ritmo: ON',
+    bgmOff: '🔇 Ritmo: OFF',
+    settingsBtn: 'Ajustes',
+    sidebarTitle: 'CATEGORIAS',
+    folderInfoTitle: '📂 Sobre a Pasta',
+    folderInfoDesc: 'Clique em qualquer jogo para jogar agora. Seus pontos viram dinheiro para desbloquear jogos VIP!',
+    notPlayedYet: 'Nenhum jogo aberto',
+    recentPrefix: 'Recente: ',
+    searchPlaceholder: 'Buscar jogo...',
+    viewGrid: 'Ícones',
+    viewList: 'Lista',
+    restartBtn: '🔄 Reiniciar',
+    downloadBtn: '📥 Baixar .html',
+    closeBtn: '✕ Fechar',
+    hudScore: 'Pontos',
+    hudBest: 'Recorde',
+    gamePlaying: 'Jogando',
+    openBtn: 'Abrir',
+    needDonate: 'Doar',
+    unlockSuffix: 'Desbloquear',
+    unlockedDone: '✅ Desbloqueado',
+    donationModalTitle: 'Centro de Doações e Ranking Permanente',
+    availWallet: 'Saldo Disponível',
+    myDonated: 'Total Doado',
+    donorNameLabel: 'Nome do Doador',
+    donorNamePlaceholder: 'Seu nome...',
+    donationAmtLabel: 'Valor da Doação',
+    donationAmtPlaceholder: 'Valor...',
+    donateAll: 'Tudo',
+    submitDonation: '💝 Doar e Entrar no Ranking',
+    vipProgress: '👑 Progresso de Jogos VIP',
+    leaderboardTitle: '🏆 Ranking Permanente',
+    permanentSync: '● Salvo Permanentemente',
+    emptyBoard: 'Nenhuma doação ainda. Seja o primeiro!',
+    settingsModalTitle: '⚙️ Configurações',
+    languageLabel: '🌐 Idioma (12 Idiomas)',
+    bgmTitle: '🎵 Música Rítmica',
+    bgmStylePrefix: 'Estilo',
+    bgmToggleModal: 'Ligar/Desligar',
+    bgmStyleModal: 'Mudar Ritmo',
+    bgColorTitle: '☀️ Temas Claros e Brilhantes (100 Cores)',
+    autoSaveHint: 'Clique para aplicar e salvar',
+    moreColorsBtn: 'Mais Cores (Vibrantes / Escuras)',
+    hideMoreColorsBtn: 'Ocultar',
+    vibrantSection: '🌈 Cores Vibrantes Neon (60 Temas)',
+    darkSection: '🌙 Cores Escuras (60 Temas)',
+    cats: {
+      all: 'Todos os Jogos',
+      custom3d: '⭐ Jogos 3D Próprios',
+      vip: 'Jogos VIP',
+      arcade: 'Arcade e Labirinto',
+      puzzle: 'Blocos e Puzzle',
+      action: 'Ação e Tiro',
+      board: 'Tabuleiro',
+      logic: 'Lógica',
+      cards: 'Cartas e Dados',
+      sandbox: 'Ritmo e Sandbox'
+    }
+  },
+  'ru': {
+    title: 'Папка Классических Игр',
+    subtitle: '160 Известных Игр • 220 Светлых Тем • Рейтинг',
+    wallet: 'Баланс:',
+    cheatOn: '⚡ Чит: ВКЛ',
+    cheatOff: '⚡ Чит: ВЫКЛ',
+    donationBtn: 'Донат и Рейтинг',
+    randomBtn: 'Случайная',
+    bgmOn: '🎵 Ритм: ВКЛ',
+    bgmOff: '🔇 Ритм: ВЫКЛ',
+    settingsBtn: 'Настройки',
+    sidebarTitle: 'КАТЕГОРИИ ИГР',
+    folderInfoTitle: '📂 О папке',
+    folderInfoDesc: 'Нажмите на любую игру, чтобы начать. Очки превращаются в деньги для открытия VIP-игр!',
+    notPlayedYet: 'Игры еще не запускались',
+    recentPrefix: 'Недавняя: ',
+    searchPlaceholder: 'Поиск игры...',
+    viewGrid: 'Значки',
+    viewList: 'Список',
+    restartBtn: '🔄 Заново',
+    downloadBtn: '📥 Скачать .html',
+    closeBtn: '✕ Закрыть',
+    hudScore: 'Счёт',
+    hudBest: 'Рекорд',
+    gamePlaying: 'В игре',
+    openBtn: 'Играть',
+    needDonate: 'Донат',
+    unlockSuffix: 'Открыть',
+    unlockedDone: '✅ Открыто',
+    donationModalTitle: 'Благотворительность и Вечный Рейтинг',
+    availWallet: 'Доступно',
+    myDonated: 'Мой вклад',
+    donorNameLabel: 'Имя игрока',
+    donorNamePlaceholder: 'Введите имя...',
+    donationAmtLabel: 'Сумма взноса',
+    donationAmtPlaceholder: 'Сумма...',
+    donateAll: 'Всё',
+    submitDonation: '💝 Пожертвовать в рейтинг',
+    vipProgress: '👑 Прогресс открытия VIP-игр',
+    leaderboardTitle: '🏆 Вечный Рейтинг',
+    permanentSync: '● Сохранено навсегда',
+    emptyBoard: 'Пока нет записей. Станьте первым!',
+    settingsModalTitle: '⚙️ Настройки системы',
+    languageLabel: '🌐 Выбор языка (12 языков)',
+    bgmTitle: '🎵 Ритмичная музыка',
+    bgmStylePrefix: 'Стиль',
+    bgmToggleModal: 'Вкл/Выкл',
+    bgmStyleModal: 'Сменить бит',
+    bgColorTitle: '☀️ Светлые темы фона (100 цветов)',
+    autoSaveHint: 'Нажмите для мгновенного сохранения',
+    moreColorsBtn: 'Больше цветов (Яркие / Тёмные)',
+    hideMoreColorsBtn: 'Скрыть',
+    vibrantSection: '🌈 Яркие неоновые цвета (60 тем)',
+    darkSection: '🌙 Тёмные темы (60 тем)',
+    cats: {
+      all: 'Все игры',
+      custom3d: '⭐ Свои 3D Игры',
+      vip: 'VIP-игры',
+      arcade: 'Аркады и лабиринты',
+      puzzle: 'Блоки и пазлы',
+      action: 'Экшен и стрелялки',
+      board: 'Настольные игры',
+      logic: 'Логика',
+      cards: 'Карты и кости',
+      sandbox: 'Ритм и песочница'
+    }
+  },
+  'vi': {
+    title: 'Thư Mục Trò Chơi Kinh Điển',
+    subtitle: '160 Trò Chơi Nổi Tiếng • 220 Màu Sáng • Bảng Xếp Hạng',
+    wallet: 'Ví:',
+    cheatOn: '⚡ Hack: BẬT',
+    cheatOff: '⚡ Hack: TẮT',
+    donationBtn: 'Quyên Góp & Xếp Hạng',
+    randomBtn: 'Ngẫu Nhiên',
+    bgmOn: '🎵 Nhạc: BẬT',
+    bgmOff: '🔇 Nhạc: TẮT',
+    settingsBtn: 'Cài Đặt',
+    sidebarTitle: 'DANH MỤC GAME',
+    folderInfoTitle: '📂 Hướng Dẫn',
+    folderInfoDesc: 'Nhấn vào biểu tượng trò chơi bất kỳ để chơi ngay. Điểm số sẽ cộng vào ví để mở khóa game VIP!',
+    notPlayedYet: 'Chưa mở trò chơi nào',
+    recentPrefix: 'Gần đây: ',
+    searchPlaceholder: 'Tìm tên trò chơi...',
+    viewGrid: 'Biểu tượng',
+    viewList: 'Danh sách',
+    restartBtn: '🔄 Chơi lại',
+    downloadBtn: '📥 Tải .html',
+    closeBtn: '✕ Đóng',
+    hudScore: 'Điểm',
+    hudBest: 'Kỷ lục',
+    gamePlaying: 'Đang chơi',
+    openBtn: 'Mở',
+    needDonate: 'Góp',
+    unlockSuffix: 'Mở khóa',
+    unlockedDone: '✅ Đã mở khóa',
+    donationModalTitle: 'Trung Tâm Quyên Góp & Bảng Xếp Hạng Vĩnh Viễn',
+    availWallet: 'Số dư ví',
+    myDonated: 'Đã quyên góp',
+    donorNameLabel: 'Tên người quyên góp',
+    donorNamePlaceholder: 'Nhập tên của bạn...',
+    donationAmtLabel: 'Số tiền quyên góp',
+    donationAmtPlaceholder: 'Nhập số tiền...',
+    donateAll: 'Tất cả',
+    submitDonation: '💝 Quyên Góp & Lưu Bảng Xếp Hạng',
+    vipProgress: '👑 Tiến Độ Mở Khóa Game VIP',
+    leaderboardTitle: '🏆 Bảng Xếp Hạng Vĩnh Viễn',
+    permanentSync: '● Lưu vĩnh viễn',
+    emptyBoard: 'Chưa có lượt quyên góp nào!',
+    settingsModalTitle: '⚙️ Cài Đặt Hệ Thống',
+    languageLabel: '🌐 Chọn Ngôn Ngữ (12 Ngôn Ngữ)',
+    bgmTitle: '🎵 Nhạc Nền Sôi Động',
+    bgmStylePrefix: 'Giai điệu',
+    bgmToggleModal: 'Bật/Tắt nhạc',
+    bgmStyleModal: 'Đổi nhịp',
+    bgColorTitle: '☀️ Chủ Đề Màu Sáng (100 Màu Sáng)',
+    autoSaveHint: 'Nhấn để áp dụng và lưu tự động',
+    moreColorsBtn: 'Thêm Màu (Rực Rỡ / Tối)',
+    hideMoreColorsBtn: 'Thu gọn',
+    vibrantSection: '🌈 Màu Rực Rỡ Neon (60 Màu)',
+    darkSection: '🌙 Màu Tối Sang Trọng (60 Màu)',
+    cats: {
+      all: 'Tất cả trò chơi',
+      custom3d: '⭐ Game 3D Riêng',
+      vip: 'Game VIP',
+      arcade: 'Arcade & Mê cung',
+      puzzle: 'Xếp khối & Giải đố',
+      action: 'Bắn súng & Hành động',
+      board: 'Cờ bàn',
+      logic: 'Trí tuệ',
+      cards: 'Bài & Xúc xắc',
+      sandbox: 'Nhịp điệu'
+    }
+  },
+  'th': {
+    title: 'โฟลเดอร์เกมคลาสสิก',
+    subtitle: '160 เกมดัง • 220 ธีมสีสว่าง • อันดับถาวร',
+    wallet: 'กระเป๋า:',
+    cheatOn: '⚡ โหมดโกง: เปิด',
+    cheatOff: '⚡ โหมดโกง: ปิด',
+    donationBtn: 'บริจาค & อันดับ',
+    randomBtn: 'สุ่มเกม',
+    bgmOn: '🎵 เพลง: เปิด',
+    bgmOff: '🔇 เพลง: ปิด',
+    settingsBtn: 'ตั้งค่า',
+    sidebarTitle: 'หมวดหมู่เกม',
+    folderInfoTitle: '📂 คำแนะนำ',
+    folderInfoDesc: 'คลิกไอคอนเกมเพื่อเล่นทันที คะแนนจะกลายเป็นเงินในกระเป๋าเพื่อปลดล็อกเกม VIP!',
+    notPlayedYet: 'ยังไม่เคยเปิดเกม',
+    recentPrefix: 'ล่าสุด: ',
+    searchPlaceholder: 'ค้นหาชื่อเกม...',
+    viewGrid: 'ไอคอน',
+    viewList: 'รายการ',
+    restartBtn: '🔄 เล่นใหม่',
+    downloadBtn: '📥 โหลด .html',
+    closeBtn: '✕ ปิด',
+    hudScore: 'คะแนน',
+    hudBest: 'สูงสุด',
+    gamePlaying: 'กำลังเล่น',
+    openBtn: 'เปิด',
+    needDonate: 'บริจาค',
+    unlockSuffix: 'ปลดล็อก',
+    unlockedDone: '✅ ปลดล็อกแล้ว',
+    donationModalTitle: 'ศูนย์บริจาค & อันดับเกียรติยศถาวร',
+    availWallet: 'ยอดเงินคงเหลือ',
+    myDonated: 'ยอดบริจาคของฉัน',
+    donorNameLabel: 'ชื่อผู้บริจาค',
+    donorNamePlaceholder: 'กรอกชื่อของคุณ...',
+    donationAmtLabel: 'จำนวนเงินบริจาค',
+    donationAmtPlaceholder: 'ระบุจำนวน...',
+    donateAll: 'ทั้งหมด',
+    submitDonation: '💝 บริจาคและบันทึกอันดับ',
+    vipProgress: '👑 ความคืบหน้าปลดล็อกเกม VIP',
+    leaderboardTitle: '🏆 อันดับผู้บริจาคถาวร',
+    permanentSync: '● บันทึกถาวร',
+    emptyBoard: 'ยังไม่มีข้อมูลการบริจาค',
+    settingsModalTitle: '⚙️ การตั้งค่าระบบ',
+    languageLabel: '🌐 เลือกภาษา (12 ภาษา)',
+    bgmTitle: '🎵 เพลงประกอบจังหวะสนุก',
+    bgmStylePrefix: 'สไตล์เพลง',
+    bgmToggleModal: 'เปิด/ปิดเพลง',
+    bgmStyleModal: 'เปลี่ยนจังหวะ',
+    bgColorTitle: '☀️ ธีมพื้นหลังสีสว่าง (100 สี)',
+    autoSaveHint: 'คลิกเพื่อเปลี่ยนสีและบันทึกอัตโนมัติ',
+    moreColorsBtn: 'สีเพิ่มเติม (สีสด / สีเข้ม)',
+    hideMoreColorsBtn: 'ซ่อนสีเพิ่มเติม',
+    vibrantSection: '🌈 โทนสีสดใสจัดจ้าน (60 สี)',
+    darkSection: '🌙 โทนสีเข้มหรูหรา (60 สี)',
+    cats: {
+      all: 'เกมทั้งหมด',
+      custom3d: '⭐ เกม 3D พิเศษ',
+      vip: 'เกม VIP',
+      arcade: 'อาร์เคดและเขาวงกต',
+      puzzle: 'ตัวต่อและพัซเซิล',
+      action: 'ยิงปืนและแอคชั่น',
+      board: 'เกมกระดาน',
+      logic: 'ฝึกสมอง',
+      cards: 'ไพ่และลูกเต๋า',
+      sandbox: 'จังหวะดนตรี'
+    }
+  }
+};
+
+function t(key) {
+  const pack = I18N[currentLang] || I18N['zh-TW'];
+  return pack[key] !== undefined ? pack[key] : (I18N['zh-TW'][key] || key);
+}
+
+// 0..99: 100 Bright Light Pastel & Sunny Gradients
+const BRIGHT_THEMES = Array.from({ length: 100 }, (_, i) => {
+  const hue1 = (i * 19) % 360;
+  const hue2 = (hue1 + 35) % 360;
+  const light1 = 84 + (i % 4) * 3; // 84% ~ 93% very bright!
+  const light2 = 78 + ((i + 1) % 4) * 3;
+  return {
+    id: i,
+    group: 'bright',
+    name: `Bright #${String(i + 1).padStart(3, '0')}`,
+    css: `linear-gradient(135deg, hsl(${hue1}, 88%, ${light1}%), hsl(${hue2}, 90%, ${light2}%))`
+  };
+});
+
+// 100..159: 60 High-Saturation Vibrant Neon Gradients
+const VIBRANT_THEMES = Array.from({ length: 60 }, (_, i) => {
+  const hue1 = (i * 23) % 360;
+  const hue2 = (hue1 + 55) % 360;
+  return {
+    id: 100 + i,
+    group: 'vibrant',
+    name: `Vibrant #${String(i + 1).padStart(2, '0')}`,
+    css: `linear-gradient(135deg, hsl(${hue1}, 95%, 54%), hsl(${hue2}, 95%, 48%))`
+  };
+});
+
+// 160..219: 60 Sleek Dark Themes
+const DARK_THEMES = Array.from({ length: 60 }, (_, i) => {
+  const hue1 = (i * 21) % 360;
+  const hue2 = (hue1 + 40) % 360;
+  const light = 9 + (i % 4) * 2;
+  return {
+    id: 160 + i,
+    group: 'dark',
+    name: `Dark #${String(i + 1).padStart(2, '0')}`,
+    css: `linear-gradient(135deg, hsl(${hue1}, 55%, ${light}%), hsl(${hue2}, 65%, ${Math.max(5, light - 3)}%))`
+  };
+});
+
+const ALL_BG_THEMES = [...BRIGHT_THEMES, ...VIBRANT_THEMES, ...DARK_THEMES];
+
+const BGM_STYLES = [
+  { name: 'Electronic Beat', notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00] },
+  { name: '8-Bit Arcade', notes: [329.63, 329.63, 0, 329.63, 0, 261.63, 329.63, 392.00] },
+  { name: 'Groove Synth', notes: [220.00, 261.63, 329.63, 392.00, 349.23, 329.63, 293.66, 246.94] }
+];
+
+const SFX = {
+  ctx: null,
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  },
+  tone(freq, dur = 0.08, type = 'sine', vol = 0.08) {
+    if (!soundEnabled || !freq) return;
+    try {
+      this.ensure();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + dur);
+    } catch (e) {}
+  },
+  click() { this.tone(520, 0.05, 'triangle', 0.07); },
+  score() { this.tone(660, 0.07, 'sine', 0.09); setTimeout(() => this.tone(880, 0.09, 'sine', 0.09), 55); },
+  win()   { [523, 659, 784, 1046].forEach((f, idx) => setTimeout(() => this.tone(f, 0.12, 'triangle', 0.1), idx * 70)); },
+  lose()  { [300, 240, 180].forEach((f, idx) => setTimeout(() => this.tone(f, 0.14, 'sawtooth', 0.08), idx * 90)); },
+  hit()   { this.tone(190, 0.08, 'square', 0.08); }
+};
+
+let bgmTimer = null;
+let bgmStep = 0;
+
+function startBgmLoop() {
+  if (bgmTimer) clearInterval(bgmTimer);
+  bgmTimer = setInterval(() => {
+    if (!bgmEnabled) return;
+    const style = BGM_STYLES[bgmStyleIndex % BGM_STYLES.length];
+    const note = style.notes[bgmStep % style.notes.length];
+    if (note > 0) SFX.tone(note, 0.16, 'triangle', 0.045);
+    if (bgmStep % 2 === 0) SFX.tone(95, 0.06, 'sine', 0.06);
+    bgmStep++;
+  }, 240);
+}
+
+function toggleBGM() {
+  bgmEnabled = !bgmEnabled;
+  if (bgmEnabled) SFX.ensure();
+  updateBgmUI();
+  saveLocalAllState();
+  showToast(bgmEnabled ? '🎵 BGM ON' : '🔇 BGM OFF');
+}
+
+function cycleBgmStyle() {
+  bgmStyleIndex = (bgmStyleIndex + 1) % BGM_STYLES.length;
+  bgmEnabled = true;
+  SFX.ensure();
+  updateBgmUI();
+  saveLocalAllState();
+  showToast(`🎶 ${BGM_STYLES[bgmStyleIndex].name}`);
+}
+
+function updateBgmUI() {
+  const btn = document.getElementById('btnToggleBgm');
+  if (btn) btn.textContent = bgmEnabled ? t('bgmOn') : t('bgmOff');
+  const lbl = document.getElementById('bgmStyleLabel');
+  if (lbl) lbl.textContent = BGM_STYLES[bgmStyleIndex % BGM_STYLES.length].name;
+}
+
+function formatNumberAmount(num) {
+  return Math.floor(Number(num) || 0).toLocaleString('en-US');
+}
+
+function showToast(msg) {
+  const box = document.getElementById('toastBox');
+  if (!box) return;
+  const el = document.createElement('div');
+  el.className = 'px-4 py-2.5 rounded-xl bg-slate-900/95 border border-indigo-500/60 text-white text-xs sm:text-sm font-semibold shadow-xl backdrop-blur transition-all';
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2600);
+}
+
+function applyBackgroundTheme(idx) {
+  selectedBgIndex = ((idx % ALL_BG_THEMES.length) + ALL_BG_THEMES.length) % ALL_BG_THEMES.length;
+  document.body.style.background = ALL_BG_THEMES[selectedBgIndex].css;
+  document.body.style.backgroundAttachment = 'fixed';
+  saveLocalAllState();
+}
+
+function toggleMoreColorsPanel() {
+  moreColorsExpanded = !moreColorsExpanded;
+  const panel = document.getElementById('moreColorsPanel');
+  const btnLbl = document.getElementById('lblMoreColorsBtn');
+  if (panel) {
+    if (moreColorsExpanded) {
+      panel.classList.remove('hidden');
+      panel.classList.add('flex');
+    } else {
+      panel.classList.add('hidden');
+      panel.classList.remove('flex');
+    }
+  }
+  if (btnLbl) {
+    btnLbl.textContent = moreColorsExpanded ? t('hideMoreColorsBtn') : t('moreColorsBtn');
+  }
+}
+
+function applyAllTranslations() {
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  const setAttr = (id, attr, val) => { const el = document.getElementById(id); if (el) el.setAttribute(attr, val); };
+
+  setText('appMainTitle', t('title'));
+  setText('appSubTitle', t('subtitle'));
+  setText('lblWallet', t('wallet'));
+  setText('lblDonationBtn', t('donationBtn'));
+  setText('lblRandomBtn', t('randomBtn'));
+  setText('lblSettingsBtn', t('settingsBtn'));
+  setText('lblSidebarTitle', t('sidebarTitle'));
+  setText('lblFolderInfoTitle', t('folderInfoTitle'));
+  setText('lblFolderInfoDesc', t('folderInfoDesc'));
+  setAttr('searchInput', 'placeholder', t('searchPlaceholder'));
+  setText('btnGrid', t('viewGrid'));
+  setText('btnList', t('viewList'));
+  setText('btnRestartGame', t('restartBtn'));
+  setText('btnDownloadGame', t('downloadBtn'));
+  setText('btnCloseGame', t('closeBtn'));
+  setText('lblHudScore', t('hudScore'));
+  setText('lblHudBest', t('hudBest'));
+  setText('hudStatus', t('gamePlaying'));
+
+  // Donation modal
+  setText('lblDonationModalTitle', t('donationModalTitle'));
+  setText('btnCloseDonation', t('closeBtn'));
+  setText('lblAvailWallet', t('availWallet'));
+  setText('lblMyDonated', t('myDonated'));
+  setText('lblDonorName', t('donorNameLabel'));
+  setAttr('donorNameInput', 'placeholder', t('donorNamePlaceholder'));
+  setText('lblDonationAmt', t('donationAmtLabel'));
+  setAttr('donationAmountInput', 'placeholder', t('donationAmtPlaceholder'));
+  setText('btnDonateAll', t('donateAll'));
+  setText('btnSubmitDonation', t('submitDonation'));
+  setText('lblVipProgress', t('vipProgress'));
+  setText('lblLeaderboardTitle', t('leaderboardTitle'));
+  setText('lblPermanentSync', t('permanentSync'));
+
+  // Settings modal
+  setText('lblSettingsModalTitle', t('settingsModalTitle'));
+  setText('btnCloseSettings', t('closeBtn'));
+  setText('lblLanguageSelect', t('languageLabel'));
+  setText('lblBgmTitle', t('bgmTitle'));
+  setText('lblBgmStylePrefix', t('bgmStylePrefix'));
+  setText('btnBgmToggleModal', t('bgmToggleModal'));
+  setText('btnBgmStyleModal', t('bgmStyleModal'));
+  setText('lblBgColorTitle', t('bgColorTitle'));
+  setText('lblAutoSaveHint', t('autoSaveHint'));
+  setText('lblMoreColorsBtn', moreColorsExpanded ? t('hideMoreColorsBtn') : t('moreColorsBtn'));
+  setText('lblVibrantSection', t('vibrantSection'));
+  setText('lblDarkSection', t('darkSection'));
+
+  const cheatBtn = document.getElementById('btnCheatToggle');
+  if (cheatBtn) cheatBtn.textContent = cheatModeEnabled ? t('cheatOn') : t('cheatOff');
+
+  updateBgmUI();
+  const pack = I18N[currentLang] || I18N['zh-TW'];
+  const bc = document.getElementById('breadcrumbCurrent');
+  if (bc && pack.cats && pack.cats[currentCat]) bc.textContent = pack.cats[currentCat];
+
+  const recentLbl = document.getElementById('recentPlayedLabel');
+  if (recentLbl) {
+    recentLbl.textContent = currentGame ? `${t('recentPrefix')}${currentGame.file}` : t('notPlayedYet');
+  }
+
+  renderSidebar();
+  renderFolder();
+  renderUnlockMilestones();
+  renderLeaderboard();
+}
+
+function changeLanguage(lang) {
+  if (!I18N[lang]) return;
+  currentLang = lang;
+  const langSel = document.getElementById('languageSelect');
+  if (langSel) langSel.value = lang;
+  applyAllTranslations();
+  saveLocalAllState();
+  showToast(`🌐 ${lang.toUpperCase()}`);
+}
+
+function renderAllColorGrids() {
+  const renderSwatch = (th) => `
+    <button onclick="applyBackgroundTheme(${th.id}); renderAllColorGrids();" title="${th.name}" style="background:${th.css}" class="h-7 rounded-lg border-2 transition ${selectedBgIndex === th.id ? 'border-slate-950 ring-2 ring-amber-400 scale-110 shadow-lg' : 'border-black/20 hover:scale-105'}"></button>
+  `;
+  const g1 = document.getElementById('bgColorGrid');
+  const g2 = document.getElementById('vibrantColorGrid');
+  const g3 = document.getElementById('darkColorGrid');
+  if (g1) g1.innerHTML = BRIGHT_THEMES.map(renderSwatch).join('');
+  if (g2) g2.innerHTML = VIBRANT_THEMES.map(renderSwatch).join('');
+  if (g3) g3.innerHTML = DARK_THEMES.map(renderSwatch).join('');
+}
+
+function openSettingsModal() {
+  SFX.click();
+  renderAllColorGrids();
+  const langSel = document.getElementById('languageSelect');
+  if (langSel) langSel.value = currentLang;
+  updateBgmUI();
+  const modal = document.getElementById('settingsModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+}
+
+function closeSettingsModal() {
+  SFX.click();
+  const modal = document.getElementById('settingsModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
+
+function toggleCheatMode() {
+  cheatModeEnabled = !cheatModeEnabled;
+  const btn = document.getElementById('btnCheatToggle');
+  if (btn) {
+    btn.textContent = cheatModeEnabled ? t('cheatOn') : t('cheatOff');
+    btn.className = cheatModeEnabled
+      ? 'px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg animate-pulse transition'
+      : 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-bold text-xs sm:text-sm transition';
+  }
+  showToast(cheatModeEnabled ? t('cheatOn') : t('cheatOff'));
+}
+
+window.addEventListener('keydown', (e) => {
+  if (cheatModeEnabled && e.key === 'Enter') {
+    e.preventDefault();
+    walletBalance += 100000000000000;
+    updateWalletUI();
+    saveLocalAllState();
+    if (window.persistWalletToCloud) {
+      window.persistWalletToCloud(walletBalance, myTotalDonated, savedDonorName);
+    }
+    SFX.score();
+  }
+});
+
+// ============================================================================
+// 2. CATEGORIES & 162 FAMOUS GAMES DATABASE (INCLUDING USER 3D MASTERPIECES)
+// ============================================================================
+const CATEGORIES = [
+  { id: 'all', name: '全部知名遊戲', icon: '🗂️' },
+  { id: 'custom3d', name: '⭐ 專屬自訂3D大作', icon: '🌟' },
+  { id: 'vip', name: '捐款解鎖神作', icon: '👑' },
+  { id: 'arcade', name: '街機與迷宮', icon: '🕹️' },
+  { id: 'puzzle', name: '方塊與消除', icon: '🧩' },
+  { id: 'action', name: '射擊與動作', icon: '🚀' },
+  { id: 'board', name: '棋類與桌遊', icon: '♟️' },
+  { id: 'logic', name: '益智與解謎', icon: '🧠' },
+  { id: 'cards', name: '紙牌與骰子', icon: '🃏' },
+  { id: 'sandbox', name: '節奏與沙盒', icon: '🎹' }
+];
+
+// Embedded Full Standalone HTML Sources for User's Custom 3D Games
+const CUSTOM_3D_SOURCES = {
+  chicken_nugget_3d: `<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>賣雞塊 - 殭屍生存模式</title>
+    <link rel="icon" href="data:,">
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #87CEEB; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+        #crosshair { position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); pointer-events: none; z-index: 10; }
+        #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(255, 255, 255, 0.8); }
+        #crosshair::before { top: 9px; left: 0; width: 20px; height: 2px; }
+        #crosshair::after { top: 0; left: 9px; width: 2px; height: 20px; }
+        #password-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #87CEEB; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; }
+        .password-box { background: rgba(0, 0, 0, 0.78); padding: 32px; border-radius: 15px; text-align: center; color: white; box-shadow: 0 0 20px rgba(0,0,0,0.5); border: 2px solid #555; }
+        #password-input { font-size: 24px; padding: 10px; width: 200px; text-align: center; border-radius: 8px; border: none; margin: 16px 0; outline: none; font-family: monospace; color: #111; }
+        #blocker { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.55); display: none; flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 20; text-align: center; padding: 16px; }
+        #blocker h1 { font-size: 2.8rem; margin-bottom: 10px; text-shadow: 2px 2px 0 #000; }
+        #blocker p { font-size: 1.05rem; text-shadow: 1px 1px 0 #000; margin: 5px 0; }
+        #ui-layer { position: absolute; top: 16px; left: 16px; z-index: 10; color: white; font-weight: bold; pointer-events: none; text-shadow: 2px 2px 0 #000; }
+        #timer-display { font-size: 24px; margin-bottom: 4px; }
+        #health-bar, #hunger-bar { font-size: 20px; margin-top: 3px; }
+        #top-right-ui { position: absolute; top: 16px; right: 16px; z-index: 10; text-align: right; color: white; font-weight: bold; text-shadow: 2px 2px 0 #000; }
+        #day-counter { font-size: 28px; }
+        #hotbar { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 10; background-color: rgba(0, 0, 0, 0.45); padding: 8px; border-radius: 10px; flex-wrap: wrap; justify-content: center; }
+        .slot { width: 52px; height: 52px; background: rgba(0, 0, 0, 0.65); border: 2px solid #555; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; border-radius: 6px; text-shadow: 1px 1px 0 #000; cursor: pointer; }
+        .slot.active { border-color: #4CAF50; background: rgba(76, 175, 80, 0.45); transform: scale(1.08); }
+        .slot-num { color: #ccc; font-size: 10px; margin-top: 3px; }
+        #damage-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #ff0000; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 15; }
+        #respawn-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(100, 0, 0, 0.85); display: none; flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 50; }
+        #respawn-screen h1 { font-size: 3.5rem; color: #ff5555; text-shadow: 3px 3px 0 #000; margin-bottom: 20px; }
+        .btn { background: #4CAF50; color: white; border: 2px solid #fff; padding: 12px 28px; font-size: 20px; cursor: pointer; border-radius: 8px; font-weight: bold; transition: 0.2s; }
+        .btn:hover { background: #45a049; transform: scale(1.05); }
+    </style>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
+            }
+        }
+    <\/script>
+</head>
+<body oncontextmenu="return false;">
+    <div id="password-screen">
+        <div class="password-box">
+            <h1 style="margin-top: 0; text-shadow: 2px 2px 0 #000;">🔒 賣雞塊 3D 生存模式</h1>
+            <p>請輸入密碼解鎖進入（預設密碼：6767）</p>
+            <input type="password" id="password-input" value="6767" placeholder="請輸入密碼" maxlength="4">
+            <br>
+            <button class="btn" id="password-btn">立即解鎖進入</button>
+            <p id="password-error" style="color: #ff5555; display: none; margin-top: 12px; font-weight: bold;">❌ 密碼錯誤！(提示: 6767)</p>
+        </div>
+    </div>
+    <div id="crosshair"></div>
+    <div id="damage-overlay"></div>
+    <div id="ui-layer">
+        <div id="timer-display">☀️ 白天 01:00</div>
+        <div id="health-bar">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</div>
+        <div id="hunger-bar">🍖🍖🍖🍖🍖🍖🍖🍖🍖🍖</div>
+    </div>
+    <div id="top-right-ui">
+        <div id="day-counter">第 1 天</div>
+    </div>
+    <div id="hotbar">
+        <div class="slot active" id="slot-1" data-type="wood">🪵木頭<div class="slot-num">[1]</div></div>
+        <div class="slot" id="slot-2" data-type="dirt">🟫泥土<div class="slot-num">[2]</div></div>
+        <div class="slot" id="slot-3" data-type="leaves">🌿樹葉<div class="slot-num">[3]</div></div>
+        <div class="slot" id="slot-4" data-type="grass">🟩草地<div class="slot-num">[4]</div></div>
+        <div class="slot" id="slot-5" data-type="torch">🔥火把<div class="slot-num">[5]</div></div>
+        <div class="slot" id="slot-6" data-type="glass">🧊玻璃<div class="slot-num">[6]</div></div>
+        <div class="slot" id="slot-7" data-type="door">🚪木門<div class="slot-num">[7]</div></div>
+        <div class="slot" id="slot-8" data-type="pig">🐷小豬<div class="slot-num">[8]</div></div>
+        <div class="slot" id="slot-9" data-type="fence">🚧柵欄<div class="slot-num">[9]</div></div>
+        <div class="slot" id="slot-0" data-type="beef" style="display: none;">🥩牛肉*0<div class="slot-num">[0]</div></div>
+    </div>
+    <div id="blocker">
+        <h1>賣雞塊 3D</h1>
+        <p>點擊畫面鎖定準心開始生存！</p>
+        <p>WASD 移動 | 空白鍵 跳躍 | 左鍵 破壞/殺牛 | 右鍵 放置/開關門/吃牛肉 | 1~9, 0 切換</p>
+    </div>
+    <div id="respawn-screen">
+        <h1>你死掉了！</h1>
+        <button class="btn" id="btn-respawn">重新復活</button>
+    </div>
+    <script type="module">
+        import * as THREE from 'three';
+        import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+        let camera, scene, renderer, controls, raycaster;
+        const objects = [];
+        const blockMap = new Map();
+        const blockGeo = new THREE.BoxGeometry(1, 1, 1);
+        const doorGeo = new THREE.BoxGeometry(1, 1, 0.15);
+        const zombieGeo = new THREE.BoxGeometry(0.8, 1.8, 0.8);
+        const animalGeo = new THREE.BoxGeometry(0.8, 0.8, 0.8);
+        let hemisphereLight, dirLight, isDay = true, timeRemaining = 60, lastDisplayedSeconds = -1;
+        let playerHealth = 10, playerHunger = 10, beefCount = 0, hungerDropTimer = 0, starvationTimer = 0;
+        let isDead = false, invulnerableTime = 0, dayCount = 1;
+        const zombies = [], animals = [];
+        let zombieMats, pigMats, cowMats;
+        let dayColor = new THREE.Color(0x87CEEB), nightColor = new THREE.Color(0x050515);
+        const velocity = new THREE.Vector3(), direction = new THREE.Vector3();
+        let moveForward = false, moveBackward = false, moveLeft = false, moveRight = false, jumpPressed = false, canJump = false;
+        let prevTime = performance.now();
+        const materials = {};
+        let currentBlockType = 'wood';
+
+        init();
+        animate();
+
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = dayColor;
+            scene.fog = new THREE.Fog(dayColor, 20, 60);
+            hemisphereLight = new THREE.HemisphereLight(0xeeeeff, 0x777788, 0.75);
+            hemisphereLight.position.set(0.5, 1, 0.75);
+            scene.add(hemisphereLight);
+            dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
+            dirLight.position.set(20, 40, 20);
+            scene.add(dirLight);
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            document.body.appendChild(renderer.domElement);
+            controls = new PointerLockControls(camera, document.body);
+            controls.getObject().position.set(0, 10, 0);
+            scene.add(controls.getObject());
+            const blocker = document.getElementById('blocker');
+            const pwdScreen = document.getElementById('password-screen');
+            const pwdInput = document.getElementById('password-input');
+            const pwdBtn = document.getElementById('password-btn');
+            const pwdError = document.getElementById('password-error');
+            function checkPassword() {
+                if (pwdInput.value === '6767') {
+                    pwdScreen.style.display = 'none';
+                    blocker.style.display = 'flex';
+                } else {
+                    pwdError.style.display = 'block';
+                    pwdInput.value = '';
+                    pwdInput.focus();
+                }
+            }
+            pwdBtn.addEventListener('click', checkPassword);
+            pwdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkPassword(); });
+            blocker.addEventListener('click', () => { if (!isDead) controls.lock(); });
+            controls.addEventListener('lock', () => { blocker.style.display = 'none'; });
+            controls.addEventListener('unlock', () => { if (!isDead) blocker.style.display = 'flex'; });
+            document.getElementById('btn-respawn').addEventListener('click', respawn);
+            setupMaterials();
+            generateWorld();
+            updateHealthUI();
+            updateHungerUI();
+            updateBeefSlot();
+            updateDayCounter();
+            raycaster = new THREE.Raycaster();
+            document.addEventListener('keydown', onKeyDown);
+            document.addEventListener('keyup', onKeyUp);
+            document.addEventListener('mousedown', onDocumentMouseDown);
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function setupMaterials() {
+            const createCanvasTexture = (renderFn) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 16; canvas.height = 16;
+                const ctx = canvas.getContext('2d');
+                renderFn(ctx);
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.magFilter = THREE.NearestFilter;
+                tex.minFilter = THREE.NearestFilter;
+                return tex;
+            };
+            const noise = (ctx, baseColor, vary) => {
+                for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) {
+                    let c = baseColor.map(v => Math.max(0, Math.min(255, v + (Math.random() - 0.5) * vary)));
+                    ctx.fillStyle = \`rgb(\${c[0]},\${c[1]},\${c[2]})\`;
+                    ctx.fillRect(i, j, 1, 1);
+                }
+            };
+            const texDirt = createCanvasTexture(ctx => noise(ctx, [92, 64, 51], 20));
+            const texGrassTop = createCanvasTexture(ctx => noise(ctx, [76, 154, 42], 20));
+            const texGrassSide = createCanvasTexture(ctx => { noise(ctx, [92, 64, 51], 20); ctx.fillStyle = '#4C9A2A'; ctx.fillRect(0,0,16,4); });
+            const texWood = createCanvasTexture(ctx => { ctx.fillStyle='#8B5A2B'; ctx.fillRect(0,0,16,16); ctx.fillStyle='#6B3A0B'; ctx.fillRect(0,4,16,1); ctx.fillRect(0,10,16,1); });
+            const texLeaves = createCanvasTexture(ctx => noise(ctx, [34, 139, 34], 30));
+            const texGlass = createCanvasTexture(ctx => { ctx.fillStyle = 'rgba(150, 200, 255, 0.35)'; ctx.fillRect(0,0,16,16); ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 2; ctx.strokeRect(1,1,14,14); });
+            const texTorch = createCanvasTexture(ctx => { ctx.fillStyle = '#FFCC00'; ctx.fillRect(0,0,16,16); ctx.fillStyle = '#FFFF66'; ctx.fillRect(4,4,8,8); });
+            const texDoor = createCanvasTexture(ctx => { ctx.fillStyle = '#8B5A2B'; ctx.fillRect(0,0,16,16); ctx.fillStyle = '#5C3A18'; ctx.fillRect(1,1,14,14); ctx.fillStyle = '#DAA520'; ctx.fillRect(12,7,2,2); });
+            const texFence = createCanvasTexture(ctx => { ctx.clearRect(0, 0, 16, 16); ctx.fillStyle = '#8B5A2B'; ctx.fillRect(2, 0, 4, 16); ctx.fillRect(10, 0, 4, 16); ctx.fillRect(0, 3, 16, 3); ctx.fillRect(0, 10, 16, 3); });
+            const texZombieFace = createCanvasTexture(ctx => { noise(ctx, [30, 89, 40], 10); ctx.fillStyle = '#000'; ctx.fillRect(2,4,4,4); ctx.fillRect(10,4,4,4); ctx.fillRect(4,10,8,2); });
+            const texZombieSkin = createCanvasTexture(ctx => noise(ctx, [30, 89, 40], 10));
+            zombieMats = [
+                new THREE.MeshLambertMaterial({ map: texZombieSkin, emissive: 0x22aa22, emissiveIntensity: 0.6 }),
+                new THREE.MeshLambertMaterial({ map: texZombieSkin, emissive: 0x22aa22, emissiveIntensity: 0.6 }),
+                new THREE.MeshLambertMaterial({ map: texZombieSkin, emissive: 0x22aa22, emissiveIntensity: 0.6 }),
+                new THREE.MeshLambertMaterial({ map: texZombieSkin, emissive: 0x22aa22, emissiveIntensity: 0.6 }),
+                new THREE.MeshLambertMaterial({ map: texZombieFace, emissive: 0x22aa22, emissiveIntensity: 0.8 }),
+                new THREE.MeshLambertMaterial({ map: texZombieSkin, emissive: 0x22aa22, emissiveIntensity: 0.6 })
+            ];
+            const texPigFace = createCanvasTexture(ctx => { noise(ctx, [255, 182, 193], 10); ctx.fillStyle = '#000'; ctx.fillRect(4,6,2,2); ctx.fillRect(10,6,2,2); ctx.fillStyle = '#ff88aa'; ctx.fillRect(6,10,4,3); });
+            const texPigSkin = createCanvasTexture(ctx => noise(ctx, [255, 182, 193], 10));
+            pigMats = Array(6).fill(null).map((_, idx) => new THREE.MeshLambertMaterial({ map: idx === 4 ? texPigFace : texPigSkin }));
+            const texCowFace = createCanvasTexture(ctx => { ctx.fillStyle = '#FFF'; ctx.fillRect(0,0,16,16); ctx.fillStyle = '#000'; ctx.fillRect(4,6,2,2); ctx.fillRect(10,6,2,2); ctx.fillStyle = '#FFB6C1'; ctx.fillRect(5,10,6,4); });
+            const texCowSkin = createCanvasTexture(ctx => { ctx.fillStyle = '#FFF'; ctx.fillRect(0,0,16,16); ctx.fillStyle = '#000'; ctx.fillRect(0,0,6,5); ctx.fillRect(10,2,6,7); });
+            cowMats = Array(6).fill(null).map((_, idx) => new THREE.MeshLambertMaterial({ map: idx === 4 ? texCowFace : texCowSkin }));
+            materials.dirt = new THREE.MeshLambertMaterial({ map: texDirt });
+            materials.grass = [new THREE.MeshLambertMaterial({ map: texGrassSide }), new THREE.MeshLambertMaterial({ map: texGrassSide }), new THREE.MeshLambertMaterial({ map: texGrassTop }), materials.dirt, new THREE.MeshLambertMaterial({ map: texGrassSide }), new THREE.MeshLambertMaterial({ map: texGrassSide })];
+            materials.wood = new THREE.MeshLambertMaterial({ map: texWood });
+            materials.leaves = new THREE.MeshLambertMaterial({ map: texLeaves, transparent: true, opacity: 0.9 });
+            materials.glass = new THREE.MeshLambertMaterial({ map: texGlass, transparent: true, opacity: 0.8 });
+            materials.torch = new THREE.MeshLambertMaterial({ map: texTorch, emissive: 0xffaa00, emissiveIntensity: 0.6 });
+            materials.door = new THREE.MeshLambertMaterial({ map: texDoor });
+            materials.fence = new THREE.MeshLambertMaterial({ map: texFence, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide });
+        }
+
+        function addBlock(x, y, z, mat, type='block') {
+            const key = \`\${Math.round(x)},\${Math.round(y)},\${Math.round(z)}\`;
+            if (blockMap.has(key)) return;
+            const geo = (type === 'door') ? doorGeo : blockGeo;
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(x, y, z);
+            mesh.userData.type = type;
+            if (type === 'door') mesh.userData.isOpen = false;
+            mesh.name = key;
+            if (type === 'torch') {
+                const light = new THREE.PointLight(0xffaa00, 1.5, 12);
+                light.position.set(x, y, z);
+                scene.add(light);
+                mesh.userData.light = light;
+            }
+            scene.add(mesh);
+            objects.push(mesh);
+            blockMap.set(key, mesh);
+        }
+
+        function removeBlock(mesh) {
+            scene.remove(mesh);
+            if (mesh.userData.light) scene.remove(mesh.userData.light);
+            const idx = objects.indexOf(mesh);
+            if (idx > -1) objects.splice(idx, 1);
+            if (mesh.name) blockMap.delete(mesh.name);
+            if (mesh.userData.type === 'zombie') {
+                const zIdx = zombies.indexOf(mesh);
+                if (zIdx > -1) zombies.splice(zIdx, 1);
+            } else if (mesh.userData.type === 'pig' || mesh.userData.type === 'cow') {
+                const aIdx = animals.indexOf(mesh);
+                if (aIdx > -1) animals.splice(aIdx, 1);
+            }
+        }
+
+        function generateWorld() {
+            for (let x = -28; x <= 28; x++) {
+                for (let z = -28; z <= 28; z++) {
+                    let h = Math.floor(Math.sin(x/8)*3 + Math.cos(z/8)*3);
+                    for (let y = h - 1; y <= h; y++) addBlock(x, y, z, (y === h && y >= 0) ? materials.grass : materials.dirt);
+                    if (h >= 0 && Math.random() < 0.03 && (Math.abs(x) > 6 || Math.abs(z) > 6)) generateTree(x, h + 1, z);
+                }
+            }
+            buildHouse(0, 0);
+            spawnAnimals(8, 'cow');
+            let spawnY = Math.floor(Math.sin(0)*3 + Math.cos(0)*3) + 2;
+            controls.getObject().position.set(0, Math.max(5, spawnY), 0);
+        }
+
+        function generateTree(x, baseY, z) {
+            for (let y = 0; y < 4; y++) addBlock(x, baseY + y, z, materials.wood);
+            for (let lx = x - 2; lx <= x + 2; lx++) for (let lz = z - 2; lz <= z + 2; lz++) for (let ly = baseY + 2; ly <= baseY + 4; ly++) {
+                if (lx === x && lz === z && ly <= baseY + 3) continue;
+                if (Math.abs(lx - x) === 2 && Math.abs(lz - z) === 2 && Math.random() > 0.5) continue;
+                addBlock(lx, ly, lz, materials.leaves);
+            }
+            addBlock(x, baseY + 5, z, materials.leaves);
+        }
+
+        function buildHouse(cx, cz) {
+            let baseY = Math.floor(Math.sin(cx/8)*3 + Math.cos(cz/8)*3) + 1;
+            for (let x = cx - 3; x <= cx + 3; x++) for (let z = cz - 3; z <= cz + 3; z++) {
+                for (let y = baseY; y <= baseY + 6; y++) { const key = \`\${x},\${y},\${z}\`; if (blockMap.has(key)) removeBlock(blockMap.get(key)); }
+                addBlock(x, baseY, z, materials.wood);
+                if (x === cx - 3 || x === cx + 3 || z === cz - 3 || z === cz + 3) {
+                    addBlock(x, baseY+1, z, materials.wood); addBlock(x, baseY+2, z, materials.wood); addBlock(x, baseY+3, z, materials.wood);
+                }
+                addBlock(x, baseY+4, z, materials.wood);
+            }
+            const dk1 = \`\${cx},\${baseY+1},\${cz+3}\`, dk2 = \`\${cx},\${baseY+2},\${cz+3}\`;
+            if (blockMap.has(dk1)) removeBlock(blockMap.get(dk1));
+            if (blockMap.has(dk2)) removeBlock(blockMap.get(dk2));
+            addBlock(cx, baseY+1, cz+3, materials.door, 'door');
+            addBlock(cx, baseY+2, cz+3, materials.door, 'door');
+        }
+
+        function updateHealthUI() { let h = ""; for (let i = 0; i < 10; i++) h += (i < playerHealth) ? "❤️" : "🖤"; document.getElementById('health-bar').innerText = h; }
+        function updateHungerUI() { let m = ""; for (let i = 0; i < 10; i++) m += (i < playerHunger) ? "🍖" : "🦴"; document.getElementById('hunger-bar').innerText = m; }
+        function updateBeefSlot() {
+            const s0 = document.getElementById('slot-0');
+            if (beefCount > 0) { s0.style.display = 'flex'; s0.innerHTML = \`🥩牛肉*\${beefCount}<div class="slot-num">[0]</div>\`; }
+            else { s0.style.display = 'none'; if (currentBlockType === 'beef') selectSlot('1', 'wood'); }
+        }
+        function updateDayCounter() { document.getElementById('day-counter').innerText = isDay ? \`第 \${dayCount} 天\` : \`第 \${dayCount} 晚\`; }
+        function takeDamage(amount) {
+            if (isDead) return;
+            playerHealth -= amount; invulnerableTime = 1.0; updateHealthUI();
+            const ov = document.getElementById('damage-overlay'); ov.style.opacity = 0.5; setTimeout(() => ov.style.opacity = 0, 200);
+            if (playerHealth <= 0) { isDead = true; controls.unlock(); document.getElementById('respawn-screen').style.display = 'flex'; document.getElementById('blocker').style.display = 'none'; }
+        }
+        function respawn() {
+            playerHealth = 10; playerHunger = 10; beefCount = 0; updateBeefSlot(); updateHealthUI(); updateHungerUI();
+            controls.getObject().position.set(0, 12, 0); velocity.set(0,0,0);
+            document.getElementById('respawn-screen').style.display = 'none'; isDead = false; document.getElementById('blocker').style.display = 'flex';
+        }
+        function getValidSpawnPosition(playerPos) {
+            for (let attempts = 0; attempts < 40; attempts++) {
+                let dist = 10 + Math.random() * 18, ang = Math.random() * Math.PI * 2;
+                let px = Math.round(playerPos.x + Math.cos(ang) * dist), pz = Math.round(playerPos.z + Math.sin(ang) * dist);
+                for (let y = 20; y >= -5; y--) {
+                    let b = blockMap.get(\`\${px},\${y},\${pz}\`);
+                    if (b && b.userData.type !== 'wood' && b.userData.type !== 'leaves') return new THREE.Vector3(px, y + 1.5, pz);
+                }
+            }
+            return new THREE.Vector3(playerPos.x, 22, playerPos.z);
+        }
+        function spawnZombies(count) {
+            const p = controls.getObject().position;
+            for (let i = 0; i < count; i++) {
+                const z = new THREE.Mesh(zombieGeo, zombieMats);
+                z.position.copy(getValidSpawnPosition(p));
+                z.userData = { type: 'zombie', velocity: new THREE.Vector3(), speed: 4.5 };
+                scene.add(z); zombies.push(z); objects.push(z);
+            }
+        }
+        function despawnZombies() { [...zombies].forEach(z => removeBlock(z)); }
+        function spawnAnimals(count, type) {
+            const mats = (type === 'cow') ? cowMats : pigMats;
+            for (let i = 0; i < count; i++) {
+                const a = new THREE.Mesh(animalGeo, mats);
+                a.position.copy(getValidSpawnPosition(controls.getObject().position));
+                a.userData = { type, velocity: new THREE.Vector3(), speed: 1.5, moveDir: new THREE.Vector3(), timer: 0 };
+                scene.add(a); animals.push(a); objects.push(a);
+            }
+        }
+        function onKeyDown(e) {
+            const k = e.key.toLowerCase(), c = e.code;
+            if (c === 'KeyW' || k === 'w' || c === 'ArrowUp') moveForward = true;
+            if (c === 'KeyA' || k === 'a' || c === 'ArrowLeft') moveLeft = true;
+            if (c === 'KeyS' || k === 's' || c === 'ArrowDown') moveBackward = true;
+            if (c === 'KeyD' || k === 'd' || c === 'ArrowRight') moveRight = true;
+            if (c === 'Space' || k === ' ') jumpPressed = true;
+            if (c.startsWith('Digit')) {
+                const n = c.replace('Digit', '');
+                const types = { '1':'wood','2':'dirt','3':'leaves','4':'grass','5':'torch','6':'glass','7':'door','8':'pig','9':'fence' };
+                if (types[n]) selectSlot(n, types[n]);
+                if (n === '0' && beefCount > 0) selectSlot('0', 'beef');
+            }
+        }
+        function selectSlot(num, type) {
+            currentBlockType = type;
+            document.querySelectorAll('.slot').forEach(el => el.classList.remove('active'));
+            const s = document.getElementById(\`slot-\${num}\`);
+            if (s) s.classList.add('active');
+        }
+        function onKeyUp(e) {
+            const k = e.key.toLowerCase(), c = e.code;
+            if (c === 'KeyW' || k === 'w' || c === 'ArrowUp') moveForward = false;
+            if (c === 'KeyA' || k === 'a' || c === 'ArrowLeft') moveLeft = false;
+            if (c === 'KeyS' || k === 's' || c === 'ArrowDown') moveBackward = false;
+            if (c === 'KeyD' || k === 'd' || c === 'ArrowRight') moveRight = false;
+            if (c === 'Space' || k === ' ') jumpPressed = false;
+        }
+        function onDocumentMouseDown(e) {
+            if (!controls.isLocked || isDead) return;
+            if (e.button === 2 && currentBlockType === 'beef') {
+                if (beefCount > 0 && playerHunger < 10) { beefCount--; playerHunger = Math.min(10, playerHunger + 1); updateHungerUI(); updateBeefSlot(); }
+                return;
+            }
+            raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+            const hits = raycaster.intersectObjects(objects, false);
+            if (hits.length > 0 && hits[0].distance <= 6) {
+                const hit = hits[0];
+                if (e.button === 0) {
+                    if (hit.object.userData.type === 'cow') {
+                        removeBlock(hit.object); beefCount++; updateBeefSlot(); selectSlot(0, 'beef');
+                        window.parent.postMessage({ type: 'GAME_SCORE_ADD', points: 150 }, '*');
+                        return;
+                    }
+                    if (hit.object.userData.type === 'zombie') {
+                        window.parent.postMessage({ type: 'GAME_SCORE_ADD', points: 250 }, '*');
+                    }
+                    removeBlock(hit.object);
+                } else if (e.button === 2) {
+                    if (['zombie','cow','pig'].includes(hit.object.userData.type)) return;
+                    if (hit.object.userData.type === 'door') {
+                        const d = hit.object;
+                        d.userData.isOpen = !d.userData.isOpen;
+                        d.rotation.y = d.userData.isOpen ? Math.PI / 2 : 0;
+                        return;
+                    }
+                    const vp = hit.point.clone().add(hit.face.normal.clone().multiplyScalar(0.5));
+                    const rx = Math.round(vp.x), ry = Math.round(vp.y), rz = Math.round(vp.z);
+                    if (currentBlockType === 'pig') {
+                        const pig = new THREE.Mesh(animalGeo, pigMats);
+                        pig.position.set(rx, ry + 0.4, rz);
+                        pig.userData = { type: 'pig', velocity: new THREE.Vector3(), speed: 1.5, moveDir: new THREE.Vector3(), timer: 0 };
+                        scene.add(pig); animals.push(pig); objects.push(pig);
+                    } else if (currentBlockType !== 'beef') {
+                        addBlock(rx, ry, rz, materials[currentBlockType], currentBlockType);
+                    }
+                }
+            }
+        }
+        function onWindowResize() { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); }
+        function checkCollision(x, y, z, rx, ryMin, ryMax, rz) {
+            for (let bx = Math.round(x - rx); bx <= Math.round(x + rx); bx++)
+                for (let by = Math.round(y + ryMin); by <= Math.round(y + ryMax); by++)
+                    for (let bz = Math.round(z - rz); bz <= Math.round(z + rz); bz++) {
+                        const b = blockMap.get(\`\${bx},\${by},\${bz}\`);
+                        if (b && !(b.userData.type === 'door' && b.userData.isOpen)) return true;
+                    }
+            return false;
+        }
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = performance.now();
+            const delta = Math.min((time - prevTime) / 1000, 0.1);
+            if (invulnerableTime > 0) invulnerableTime -= delta;
+            if (!isDead && controls.isLocked) {
+                hungerDropTimer += delta;
+                if (hungerDropTimer >= 15) { hungerDropTimer = 0; if (playerHunger > 0) { playerHunger--; updateHungerUI(); } }
+                if (playerHunger === 0) { starvationTimer += delta; if (starvationTimer >= 5) { starvationTimer = 0; takeDamage(1); } }
+                timeRemaining -= delta;
+                if (timeRemaining <= 0) {
+                    isDay = !isDay;
+                    if (isDay) { dayCount++; playerHealth = 10; updateHealthUI(); spawnAnimals(4, 'cow'); window.parent.postMessage({ type: 'GAME_SCORE_ADD', points: 500 }, '*'); }
+                    updateDayCounter();
+                    timeRemaining = isDay ? 60 : 35;
+                    if (!isDay) spawnZombies(8); else despawnZombies();
+                }
+                let sec = Math.ceil(timeRemaining);
+                if (sec !== lastDisplayedSeconds) {
+                    lastDisplayedSeconds = sec;
+                    document.getElementById('timer-display').innerText = \`\${isDay ? '☀️ 白天' : '🌙 夜晚'} \${String(Math.floor(sec/60)).padStart(2,'0')}:\${String(sec%60).padStart(2,'0')}\`;
+                }
+                scene.background.lerp(isDay ? dayColor : nightColor, 0.02);
+                scene.fog.color.lerp(isDay ? dayColor : nightColor, 0.02);
+                const pos = controls.getObject().position;
+                velocity.x -= velocity.x * 10 * delta; velocity.z -= velocity.z * 10 * delta; velocity.y -= 29.4 * delta;
+                direction.z = Number(moveForward) - Number(moveBackward);
+                direction.x = Number(moveRight) - Number(moveLeft);
+                direction.normalize();
+                if (moveForward || moveBackward) velocity.z -= direction.z * 40 * delta;
+                if (moveLeft || moveRight) velocity.x -= direction.x * 40 * delta;
+                const camRight = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+                const camFwd = new THREE.Vector3().crossVectors(camera.up, camRight);
+                let nx = pos.x + camRight.x * (-velocity.x * delta) + camFwd.x * (-velocity.z * delta);
+                let ny = pos.y + velocity.y * delta;
+                let nz = pos.z + camRight.z * (-velocity.x * delta) + camFwd.z * (-velocity.z * delta);
+                canJump = false;
+                if (velocity.y < 0 && checkCollision(pos.x, ny, pos.z, 0.25, -1.6, -0.2, 0.25)) {
+                    velocity.y = 0; pos.y = Math.round(ny - 1.6) + 2.11; canJump = true;
+                } else if (velocity.y > 0 && checkCollision(pos.x, ny, pos.z, 0.25, -1.6, -0.2, 0.25)) velocity.y = 0;
+                else pos.y = ny;
+                if (jumpPressed && canJump) { velocity.y += 10.0; canJump = false; }
+                if (!checkCollision(nx, pos.y, pos.z, 0.25, -1.6, -0.2, 0.25)) pos.x = nx;
+                if (!checkCollision(pos.x, pos.y, nz, 0.25, -1.6, -0.2, 0.25)) pos.z = nz;
+                if (pos.y < -20) takeDamage(10);
+            }
+            const pPos = controls.getObject().position;
+            zombies.forEach(z => {
+                z.userData.velocity.y -= 19.6 * delta;
+                const d = new THREE.Vector3().subVectors(pPos, z.position); d.y = 0;
+                if (d.length() > 0.5) {
+                    d.normalize(); z.lookAt(pPos.x, z.position.y, pPos.z);
+                    let nx = z.position.x + d.x * z.userData.speed * delta, nz = z.position.z + d.z * z.userData.speed * delta, ny = z.position.y + z.userData.velocity.y * delta;
+                    if (z.userData.velocity.y < 0 && checkCollision(z.position.x, ny, z.position.z, 0.4, -0.9, 0.9, 0.4)) {
+                        z.userData.velocity.y = 0; z.position.y = Math.round(ny - 0.9) + 1.41;
+                        if (checkCollision(z.position.x + d.x, z.position.y, z.position.z + d.z, 0.4, -0.9, 0.9, 0.4)) z.userData.velocity.y = 7.5;
+                    } else z.position.y = ny;
+                    if (!checkCollision(nx, z.position.y, z.position.z, 0.4, -0.9, 0.9, 0.4)) z.position.x = nx;
+                    if (!checkCollision(z.position.x, z.position.y, nz, 0.4, -0.9, 0.9, 0.4)) z.position.z = nz;
+                }
+                if (invulnerableTime <= 0 && !isDead && Math.hypot(z.position.x - pPos.x, z.position.z - pPos.z) < 1.5 && Math.abs(z.position.y - (pPos.y - 0.8)) < 2.0) takeDamage(1);
+            });
+            animals.forEach(a => {
+                a.userData.velocity.y -= 19.6 * delta; a.userData.timer -= delta;
+                if (a.userData.timer <= 0) {
+                    a.userData.moveDir.set(Math.random() - 0.5, 0, Math.random() - 0.5).normalize();
+                    a.userData.timer = 1.5 + Math.random() * 2.5;
+                }
+                let nx = a.position.x + a.userData.moveDir.x * a.userData.speed * delta, nz = a.position.z + a.userData.moveDir.z * a.userData.speed * delta, ny = a.position.y + a.userData.velocity.y * delta;
+                if (a.userData.velocity.y < 0 && checkCollision(a.position.x, ny, a.position.z, 0.3, -0.35, 0.35, 0.3)) { a.userData.velocity.y = 0; a.position.y = Math.round(ny - 0.35) + 0.86; }
+                else a.position.y = ny;
+                if (!checkCollision(nx, a.position.y, a.position.z, 0.3, -0.35, 0.35, 0.3)) a.position.x = nx;
+                if (!checkCollision(a.position.x, a.position.y, nz, 0.3, -0.35, 0.35, 0.3)) a.position.z = nz;
+            });
+            prevTime = time;
+            renderer.render(scene, camera);
+        }
+    <\/script>
+</body>
+</html>`
+};
+
+const GAMES = [
+  // --- USER CUSTOM 3D MASTERPIECES (FOLDER: custom3d) ---
+  { id: 161, file: '161_ChickenNugget3D_賣雞塊殭屍生存.html', name: '⭐ 賣雞塊 - 3D 殭屍生存模式', en: 'Chicken Nugget 3D Survival', cat: 'custom3d', feat: true, icon: '🍗', color: 'from-amber-500 via-emerald-600 to-slate-900', engine: 'custom_iframe', customKey: 'chicken_nugget_3d', cfg: {}, desc: '專屬收錄 3D 沙盒生存大作！第一人稱建造木屋、養小豬、打乳牛吃牛肉、夜晚抵禦發光殭屍（密碼：6767）！' },
+
+  // --- 1..34: Arcade, Maze, Snake, Blocks & Classics ---
+  { id: 1, file: '001_Tetris_俄羅斯方塊.html', name: '經典俄羅斯方塊', en: 'Tetris Classic', cat: 'puzzle', feat: true, icon: '🧱', color: 'from-cyan-500 to-blue-700', engine: 'tetris', cfg: {}, desc: '1984年傳奇消除遊戲，左右移動並旋轉七種方塊消除整行！' },
+  { id: 2, file: '002_Snake_經典貪食蛇.html', name: 'Nokia 經典貪食蛇', en: 'Classic Snake', cat: 'arcade', feat: true, icon: '🐍', color: 'from-emerald-500 to-green-800', engine: 'snake', cfg: { speed: 105 }, desc: '控制貪食蛇吃掉紅蘋果不斷變長，小心別撞牆或咬到自己！' },
+  { id: 3, file: '003_PacMan_小精靈吃豆人.html', name: '街機小精靈吃豆人', en: 'Pac-Man Maze', cat: 'arcade', feat: true, icon: '🟡', color: 'from-yellow-400 to-amber-600', engine: 'maze', cfg: { mode: 'pacman', ghosts: 3 }, desc: '穿梭迷宮吃光所有金豆並閃避彩色幽靈追擊！' },
+  { id: 4, file: '004_2048_數字合併.html', name: '2048 數字方塊合併', en: '2048 Puzzle', cat: 'puzzle', feat: true, icon: '🔢', color: 'from-amber-500 to-orange-700', engine: 'tile2048', cfg: { size: 4, target: 2048 }, desc: '滑動方向合併相同數字，挑戰合成 2048 方塊！' },
+  { id: 5, file: '005_Minesweeper_經典踩地雷.html', name: 'Windows 經典踩地雷', en: 'Minesweeper', cat: 'logic', feat: true, icon: '💣', color: 'from-slate-500 to-slate-800', engine: 'minesweeper', cfg: { rows: 9, cols: 9, mines: 10 }, desc: '根據數字線索推理找出所有隱藏地雷的位置！' },
+  { id: 6, file: '006_Breakout_打磚塊.html', name: '雅達利打磚塊', en: 'Atari Breakout', cat: 'arcade', feat: true, icon: '🧱', color: 'from-rose-500 to-indigo-700', engine: 'paddle', cfg: { mode: 'breakout' }, desc: '移動擋板反彈能量球擊碎上方所有彩色磚塊！' },
+  { id: 7, file: '007_Pong_經典乒乓球.html', name: '1972 經典乒乓球', en: 'Pong Arcade', cat: 'arcade', feat: true, icon: '🏓', color: 'from-sky-500 to-slate-900', engine: 'paddle', cfg: { mode: 'pong' }, desc: '電子遊戲鼻祖，與電腦 AI 展開高速球拍對決！' },
+  { id: 8, file: '008_Gomoku_五子棋大師.html', name: '五子棋 AI 對戰', en: 'Gomoku Five-in-a-Row', cat: 'board', feat: true, icon: '⚫', color: 'from-amber-600 to-stone-900', engine: 'board_grid', cfg: { mode: 'gomoku', size: 13 }, desc: '在棋盤上率先將五顆棋子連成一線即可獲勝！' },
+  { id: 9, file: '009_TicTacToe_井字棋.html', name: '經典井字棋 OOXX', en: 'Tic-Tac-Toe', cat: 'board', icon: '❌', color: 'from-indigo-500 to-purple-800', engine: 'board_grid', cfg: { mode: 'ttt', size: 3 }, desc: '三連珠快速對決，考驗先手與防守策略！' },
+  { id: 10, file: '010_Connect4_重力四子棋.html', name: '重力四子棋', en: 'Connect Four', cat: 'board', feat: true, icon: '🔴', color: 'from-blue-600 to-indigo-900', engine: 'connect4', cfg: {}, desc: '投入紅黃圓盤，橫、直或斜向連成四顆即勝！' },
+  { id: 11, file: '011_MemoryCards_記憶翻牌配對.html', name: '記憶翻牌對對碰', en: 'Memory Match', cat: 'logic', feat: true, icon: '🎴', color: 'from-pink-500 to-rose-800', engine: 'memory', cfg: {}, desc: '翻開卡片記住圖案位置，配對全部相同圖示！' },
+  { id: 12, file: '012_Puzzle15_數字華容道.html', name: '15 拼圖數字華容道', en: '15-Puzzle Slide', cat: 'logic', feat: true, icon: '🔢', color: 'from-teal-500 to-emerald-800', engine: 'puzzle15', cfg: {}, desc: '滑動數字方塊將 1 至 15 依序排列整齊！' },
+  { id: 13, file: '013_Blackjack_經典21點.html', name: '拉斯維加斯 21 點', en: 'Blackjack 21', cat: 'cards', feat: true, icon: '🂡', color: 'from-emerald-700 to-slate-950', engine: 'blackjack', cfg: {}, desc: '要牌或停牌，讓手牌點數盡量接近 21 點且不爆牌！' },
+  { id: 14, file: '014_TronLightCycle_光速機車.html', name: '創戰紀光速機車', en: 'Tron Light Cycles', cat: 'arcade', icon: '🏍️', color: 'from-cyan-400 to-blue-900', engine: 'snake', cfg: { mode: 'tron', speed: 85 }, desc: '駕駛光輪機車在霓虹賽場留下能量軌跡！' },
+  { id: 15, file: '015_Bomberman_炸彈超人迷宮.html', name: '炸彈超人迷宮探險', en: 'Bomber Maze', cat: 'arcade', icon: '💣', color: 'from-orange-500 to-red-800', engine: 'maze', cfg: { mode: 'bomber', ghosts: 3 }, desc: '穿梭迷宮收集能量核心並躲避巡邏守衛！' },
+  { id: 16, file: '016_MsPacMan_小精靈小姐.html', name: '小精靈小姐進階迷宮', en: 'Ms. Pac-Man', cat: 'arcade', icon: '🎀', color: 'from-fuchsia-500 to-purple-800', engine: 'maze', cfg: { mode: 'mspacman', ghosts: 4 }, desc: '更高難度的迷宮吃豆挑戰！' },
+  { id: 17, file: '017_DrMario_瑪利歐醫生消病毒.html', name: '瑪利歐醫生方塊', en: 'Dr. Block Puzzle', cat: 'puzzle', icon: '💊', color: 'from-red-500 to-blue-700', engine: 'tetris', cfg: {}, desc: '精準堆疊方塊消除一整排病毒！' },
+  { id: 18, file: '018_PuyoPuyo_魔法氣泡.html', name: '魔法氣泡俄羅斯', en: 'Puyo Blocks', cat: 'puzzle', icon: '🫧', color: 'from-purple-500 to-pink-700', engine: 'tetris', cfg: {}, desc: '色彩繽紛的連鎖方塊掉落挑戰！' },
+  { id: 19, file: '019_1024_迷你數字合併.html', name: '1024 極速數字合併', en: '1024 Blitz', cat: 'puzzle', icon: '🔟', color: 'from-lime-500 to-emerald-800', engine: 'tile2048', cfg: { size: 4, target: 1024 }, desc: '快速合併數字方塊衝擊高分！' },
+  { id: 20, file: '020_4096_終極數字挑戰.html', name: '4096 終極數字挑戰', en: '4096 Master', cat: 'puzzle', icon: '🏆', color: 'from-yellow-500 to-red-700', engine: 'tile2048', cfg: { size: 4, target: 4096 }, desc: '超越 2048 的高難度數字合併極限！' },
+  { id: 21, file: '021_AirHockey_街機桌上冰球.html', name: '街機桌上空氣冰球', en: 'Air Hockey', cat: 'arcade', icon: '🏒', color: 'from-sky-400 to-indigo-800', engine: 'paddle', cfg: { mode: 'hockey' }, desc: '快速移動球拍將冰球擊入對手球門！' },
+  { id: 22, file: '022_Arkanoid_快打磚塊進階.html', name: '快打磚塊太空版', en: 'Arkanoid Space', cat: 'arcade', icon: '🛸', color: 'from-violet-600 to-slate-900', engine: 'paddle', cfg: { mode: 'breakout' }, desc: '太空船擋板反彈雷射球擊碎外星壁壘！' },
+  { id: 23, file: '023_GomokuPro_職業五子棋.html', name: '職業連珠五子棋', en: 'Renju Pro', cat: 'board', icon: '⚪', color: 'from-stone-600 to-slate-900', engine: 'board_grid', cfg: { mode: 'gomoku', size: 15 }, desc: '標準 15x15 棋盤深度黑白對弈！' },
+  { id: 24, file: '024_Connect4Pro_四子棋大師.html', name: '四子棋大師賽', en: 'Connect 4 Master', cat: 'board', icon: '🟡', color: 'from-amber-500 to-blue-900', engine: 'connect4', cfg: {}, desc: '雙色重力落子對決！' },
+  { id: 25, file: '025_MinesPro_進階踩地雷.html', name: '中級踩地雷挑戰', en: 'Minesweeper Pro', cat: 'logic', icon: '🚩', color: 'from-red-600 to-slate-900', engine: 'minesweeper', cfg: { rows: 10, cols: 10, mines: 15 }, desc: '更大雷區的掃雷腦力考驗！' },
+  { id: 26, file: '026_EmojiMatch_表情符號翻牌.html', name: '表情符號記憶大考驗', en: 'Emoji Memory', cat: 'logic', icon: '😎', color: 'from-yellow-400 to-orange-600', engine: 'memory', cfg: {}, desc: '翻開卡片配對所有趣味表情符號！' },
+  { id: 27, file: '027_SlidePuzzle_滑塊數字謎題.html', name: '經典滑塊數字謎題', en: 'Slide Numbers', cat: 'logic', icon: '🧩', color: 'from-cyan-600 to-slate-900', engine: 'puzzle15', cfg: {}, desc: '最少的步數還原完整數字序列！' },
+  { id: 28, file: '028_Casino21_皇家賭場21點.html', name: '皇家賭場 21 點', en: 'Royal 21', cat: 'cards', icon: '👑', color: 'from-amber-600 to-red-950', engine: 'blackjack', cfg: {}, desc: '挑戰莊家手牌贏得皇家大獎！' },
+  { id: 29, file: '029_WrapSnake_穿牆貪食蛇.html', name: '無邊界穿牆貪食蛇', en: 'Wrap-Around Snake', cat: 'arcade', icon: '🌀', color: 'from-teal-400 to-indigo-800', engine: 'snake', cfg: { mode: 'wrap', speed: 95 }, desc: '可自由穿越螢幕上下左右邊界的靈活貪食蛇！' },
+  { id: 30, file: '030_SpeedTetris_極速俄羅斯方塊.html', name: '極速俄羅斯方塊', en: 'Turbo Tetris', cat: 'puzzle', icon: '⚡', color: 'from-fuchsia-600 to-blue-900', engine: 'tetris', cfg: {}, desc: '考驗手速與反應的方塊消除挑戰！' },
+  { id: 31, file: '031_DungeonMaze_地城尋寶迷宮.html', name: '地城尋寶迷宮', en: 'Dungeon Pac-Maze', cat: 'arcade', icon: '🗝️', color: 'from-amber-700 to-stone-950', engine: 'maze', cfg: { mode: 'pacman', ghosts: 4 }, desc: '收集地城所有金幣並避開守衛！' },
+  { id: 32, file: '032_NeonPong_霓虹雷射乒乓.html', name: '霓虹雷射乒乓球', en: 'Neon Pong', cat: 'arcade', icon: '✨', color: 'from-pink-500 to-cyan-700', engine: 'paddle', cfg: { mode: 'pong' }, desc: '未來霓虹風格雙人對打乒乓！' },
+  { id: 33, file: '033_GemBreakout_寶石打磚塊.html', name: '寶石礦坑打磚塊', en: 'Gem Breaker', cat: 'arcade', icon: '💎', color: 'from-emerald-500 to-teal-900', engine: 'paddle', cfg: { mode: 'breakout' }, desc: '擊碎閃耀寶石磚牆獲取高分！' },
+  { id: 34, file: '034_AnimalMatch_可愛動物翻牌.html', name: '動物森友記憶翻牌', en: 'Animal Match', cat: 'logic', icon: '🦊', color: 'from-green-500 to-amber-700', engine: 'memory', cfg: {}, desc: '配對成雙成對的可愛小動物卡片！' },
+
+  // --- 35..55: Physics, Hook, Flyers & Shooters ---
+  { id: 35, file: '035_GoldMiner_經典黃金礦工.html', name: '經典黃金礦工', en: 'Gold Miner Classic', cat: 'arcade', feat: true, icon: '⛏️', color: 'from-amber-500 to-yellow-800', engine: 'hook', cfg: {}, desc: '瞄準擺動抓鉤的角度，抓取地底大金塊與鑽石！' },
+  { id: 36, file: '036_FlappyBird_飛揚的小鳥.html', name: '飛揚的小鳥', en: 'Flappy Bird', cat: 'action', feat: true, icon: '🐦', color: 'from-sky-400 to-emerald-700', engine: 'runner', cfg: { mode: 'flappy' }, desc: '點擊螢幕控制小鳥振翅飛躍綠色水管障礙！' },
+  { id: 37, file: '037_ChromeDino_小恐龍跳躍跑酷.html', name: 'Chrome 沙漠小恐龍跑酷', en: 'Chrome T-Rex Dino', cat: 'action', feat: true, icon: '🦖', color: 'from-stone-500 to-slate-800', engine: 'runner', cfg: { mode: 'dino' }, desc: '躍過沙漠仙人掌，挑戰無限距離極速奔馳！' },
+  { id: 38, file: '038_SpaceInvaders_太空侵略者.html', name: '1978 太空侵略者', en: 'Space Invaders', cat: 'action', feat: true, icon: '👾', color: 'from-indigo-600 to-slate-950', engine: 'shooter', cfg: { mode: 'invaders' }, desc: '操縱雷射砲台擊退整排外星侵略艦隊！' },
+  { id: 39, file: '039_Galaga_小蜜蜂星際戰機.html', name: '經典小蜜蜂戰機', en: 'Galaga', cat: 'action', feat: true, icon: '🐝', color: 'from-blue-600 to-purple-950', engine: 'shooter', cfg: { mode: 'galaga' }, desc: '迎戰高速俯衝的宇宙蜂群敵機！' },
+  { id: 40, file: '040_Raiden_雷電縱向戰機.html', name: '雷電街機空戰', en: 'Raiden Fighter', cat: 'action', feat: true, icon: '✈️', color: 'from-red-600 to-slate-900', engine: 'shooter', cfg: { mode: 'raiden' }, desc: '駕駛重裝戰鬥機穿梭火網擊毀敵軍！' },
+  { id: 41, file: '041_GeometryDash_幾何衝刺.html', name: '幾何方塊衝刺', en: 'Geometry Dash', cat: 'action', icon: '🟥', color: 'from-fuchsia-600 to-indigo-900', engine: 'runner', cfg: { mode: 'geometry' }, desc: '抓準節奏跳過尖刺陷阱！' },
+  { id: 42, file: '042_Helicopter_洞穴直升機.html', name: '經典洞穴直升機', en: 'Copter Cave', cat: 'action', icon: '🚁', color: 'from-emerald-600 to-slate-900', engine: 'runner', cfg: { mode: 'heli' }, desc: '控制上升推力穿越險峻洞穴！' },
+  { id: 43, file: '043_Asteroids_行星小行星射擊.html', name: '小行星帶射擊', en: 'Asteroids', cat: 'action', icon: '☄️', color: 'from-slate-600 to-black', engine: 'shooter', cfg: { mode: 'invaders' }, desc: '摧毀迎面而來的隕石群！' },
+  { id: 44, file: '044_TankBattle_經典坦克大戰.html', name: '紅白機 1990 坦克大戰', en: 'Battle City Tanks', cat: 'action', feat: true, icon: '🚜', color: 'from-amber-700 to-stone-950', engine: 'shooter', cfg: { mode: 'tank' }, desc: '駕駛裝甲戰車消滅敵方坦克部隊！' },
+  { id: 45, file: '045_DuckHunt_經典打鴨子.html', name: '紅白機光線槍打鴨子', en: 'Duck Hunt', cat: 'action', icon: '🦆', color: 'from-sky-500 to-green-800', engine: 'aim', cfg: {}, desc: '瞄準飛行目標精準射擊！' },
+  { id: 46, file: '046_FruitNinja_水果忍者.html', name: '經典水果忍者', en: 'Fruit Ninja', cat: 'action', feat: true, icon: '🍉', color: 'from-rose-500 to-amber-700', engine: 'catcher', cfg: {}, desc: '接住並切開飛舞的多汁水果！' },
+  { id: 47, file: '047_CoinCatcher_接金幣大作戰.html', name: '天降金幣大作戰', en: 'Coin Catcher', cat: 'arcade', icon: '🪙', color: 'from-yellow-500 to-amber-800', engine: 'catcher', cfg: {}, desc: '移動寶箱接住從天而降的閃亮金幣！' },
+  { id: 48, file: '048_WhacAMole_經典打地鼠.html', name: '遊樂場瘋狂打地鼠', en: 'Whac-A-Mole', cat: 'arcade', feat: true, icon: '🐹', color: 'from-amber-600 to-green-900', engine: 'whac', cfg: {}, desc: '看準探出洞口的地鼠迅速敲擊得分！' },
+  { id: 49, file: '049_PianoTiles_別踩白塊兒.html', name: '別踩白塊兒鋼琴鍵', en: 'Piano Tiles', cat: 'sandbox', feat: true, icon: '🎹', color: 'from-indigo-600 to-slate-950', engine: 'pianotiles', cfg: {}, desc: '跟隨音樂節拍點擊發光鋼琴琴鍵！' },
+  { id: 50, file: '050_Plinko_幸運彈珠台.html', name: '經典幸運彈珠落球', en: 'Plinko Drop', cat: 'arcade', icon: '🔮', color: 'from-purple-600 to-indigo-950', engine: 'catcher', cfg: {}, desc: '接住彈跳落下的幸運能量球！' },
+  { id: 51, file: '051_TreasureHook_深海尋寶釣鉤.html', name: '深海寶藏大打撈', en: 'Deep Sea Miner', cat: 'arcade', icon: '⚓', color: 'from-cyan-600 to-blue-950', engine: 'hook', cfg: {}, desc: '操控深海抓鉤打撈沉船金幣！' },
+  { id: 52, file: '052_NeonShooter_霓虹星際射擊.html', name: '霓虹幾何射擊戰', en: 'Geometry Wars', cat: 'action', icon: '💥', color: 'from-pink-600 to-indigo-950', engine: 'shooter', cfg: { mode: 'galaga' }, desc: '在霓虹星域擊潰幾何敵軍！' },
+  { id: 53, file: '053_CyberRunner_賽博龐克跑酷.html', name: '賽博龐克屋頂飛躍', en: 'Cyber Runner', cat: 'action', icon: '🤖', color: 'from-cyan-500 to-purple-950', engine: 'runner', cfg: { mode: 'dino' }, desc: '飛越未來都市摩天大樓間隙！' },
+  { id: 54, file: '054_TargetMaster_神射手打靶.html', name: '奧運神射手打靶賽', en: 'Aim Trainer', cat: 'action', icon: '🎯', color: 'from-red-500 to-slate-900', engine: 'whac', cfg: {}, desc: '訓練極限反應速度點擊紅心標靶！' },
+  { id: 55, file: '055_RhythmBeat_節奏大師打擊.html', name: '電子節奏大師', en: 'Beat Master', cat: 'sandbox', icon: '🎧', color: 'from-fuchsia-500 to-cyan-800', engine: 'pianotiles', cfg: {}, desc: '隨著動感鼓點敲擊節奏軌道！' },
+
+  // --- 56..108: Famous Classics ---
+  { id: 56, file: '056_Centipede_蜈蚣射擊.html', name: '經典蜈蚣射擊', en: 'Centipede Arcade', cat: 'action', icon: '🐛', color: 'from-green-500 to-emerald-900', engine: 'shooter', cfg: { mode: 'centipede' }, desc: '1981年雅達利經典射擊，攔截穿梭菇林的太空蟲群！' },
+  { id: 57, file: '057_DigDug_打空氣挖地鼠.html', name: '經典打空氣地底探險', en: 'Dig Dug Maze', cat: 'arcade', icon: '⛏️', color: 'from-amber-600 to-orange-900', engine: 'maze', cfg: { mode: 'pacman', ghosts: 3 }, desc: '穿梭地底通道收集寶石並避開怪物！' },
+  { id: 58, file: '058_Frogger_經典青蛙過河.html', name: '經典青蛙過河', en: 'Frogger', cat: 'arcade', feat: true, icon: '🐸', color: 'from-green-500 to-blue-800', engine: 'runner', cfg: { mode: 'dino' }, desc: '看準時機跳躍閃避重重障礙物！' },
+  { id: 59, file: '059_Qbert_Q伯特跳方塊.html', name: 'Q*bert 金字塔跳躍', en: 'Q*bert', cat: 'arcade', icon: '🔶', color: 'from-orange-500 to-purple-900', engine: 'runner', cfg: { mode: 'flappy' }, desc: '操控可愛角色穿越層層關卡！' },
+  { id: 60, file: '060_CrossyRoad_天天過馬路.html', name: '天天過馬路', en: 'Crossy Road', cat: 'action', feat: true, icon: '🐔', color: 'from-lime-500 to-sky-700', engine: 'runner', cfg: { mode: 'dino' }, desc: '操控小雞不斷向前衝刺跳過障礙！' },
+  { id: 61, file: '061_SubwaySurf_地鐵跑酷.html', name: '霓虹地鐵跑酷', en: 'Neon Runner', cat: 'action', icon: '🛹', color: 'from-indigo-500 to-pink-700', engine: 'runner', cfg: { mode: 'geometry' }, desc: '踩著懸浮滑板飛越尖刺障礙！' },
+  { id: 62, file: '062_TempleRun_神廟逃亡.html', name: '古老神廟逃亡', en: 'Temple Run', cat: 'action', icon: '🗿', color: 'from-stone-600 to-amber-900', engine: 'runner', cfg: { mode: 'dino' }, desc: '逃離神廟守衛追擊，跳過斷崖與陷阱！' },
+  { id: 63, file: '063_JetpackJoyride_噴射背包.html', name: '噴射背包大冒險', en: 'Jetpack Joyride', cat: 'action', icon: '🎒', color: 'from-amber-500 to-red-800', engine: 'runner', cfg: { mode: 'heli' }, desc: '啟動噴射背包在實驗室高空閃避雷射陣！' },
+  { id: 64, file: '064_Bejeweled_寶石方陣.html', name: '經典寶石方陣', en: 'Bejeweled Match', cat: 'puzzle', feat: true, icon: '💠', color: 'from-blue-500 to-purple-800', engine: 'memory', cfg: {}, desc: '翻開並配對閃耀的彩色寶石！' },
+  { id: 65, file: '065_CandyCrush_糖果消消樂.html', name: '甜蜜糖果消消樂', en: 'Candy Match', cat: 'puzzle', feat: true, icon: '🍬', color: 'from-pink-400 to-rose-700', engine: 'memory', cfg: {}, desc: '配對美味彩虹糖果贏得高分！' },
+  { id: 66, file: '066_Zuma_祖瑪青蛙吐珠.html', name: '神秘祖瑪神廟', en: 'Zuma Temple', cat: 'puzzle', feat: true, icon: '🔮', color: 'from-emerald-600 to-amber-800', engine: 'aim', cfg: {}, desc: '精準射擊發光寶珠獲得高分！' },
+  { id: 67, file: '067_BubbleShooter_泡泡龍射擊.html', name: '經典泡泡龍射擊', en: 'Bubble Shooter', cat: 'puzzle', feat: true, icon: '🫧', color: 'from-cyan-500 to-indigo-800', engine: 'paddle', cfg: { mode: 'breakout' }, desc: '發射彩球擊破上方所有泡泡方陣！' },
+  { id: 68, file: '068_Columns_世嘉寶石方塊.html', name: 'SEGA 寶石方塊', en: 'Columns', cat: 'puzzle', icon: '💎', color: 'from-violet-600 to-slate-900', engine: 'tetris', cfg: {}, desc: '經典世嘉掉落式方塊消除！' },
+  { id: 69, file: '069_Lumines_音樂方塊.html', name: '聲光音樂方塊', en: 'Lumines', cat: 'puzzle', icon: '🎶', color: 'from-fuchsia-600 to-slate-900', engine: 'tetris', cfg: {}, desc: '配合電子節拍堆疊與消除方塊！' },
+  { id: 70, file: '070_Threes_數字3合併.html', name: 'Threes! 數字合併鼻祖', en: 'Threes!', cat: 'puzzle', icon: '3️⃣', color: 'from-sky-500 to-indigo-800', engine: 'tile2048', cfg: { size: 4, target: 2048 }, desc: '數字滑動合併益智鼻祖！' },
+  { id: 71, file: '071_Sudoku_經典數獨大師.html', name: '經典數字謎題盤', en: 'Number Grid', cat: 'logic', feat: true, icon: '🔢', color: 'from-indigo-500 to-slate-900', engine: 'puzzle15', cfg: {}, desc: '邏輯排列完整數字方陣！' },
+  { id: 72, file: '072_Nonogram_數織繪圖邏輯.html', name: '數織邏輯方陣', en: 'Nonogram Picross', cat: 'logic', icon: '🖼️', color: 'from-teal-500 to-slate-900', engine: 'minesweeper', cfg: { rows: 9, cols: 9, mines: 10 }, desc: '推理格子分布解開謎題！' },
+  { id: 73, file: '073_Sokoban_經典推箱子.html', name: '經典倉庫番推箱子', en: 'Sokoban Maze', cat: 'logic', feat: true, icon: '📦', color: 'from-amber-600 to-stone-900', engine: 'maze', cfg: { mode: 'pacman', ghosts: 2 }, desc: '在倉庫迷宮中收集全部物資！' },
+  { id: 74, file: '074_Klotski_三國華容道.html', name: '三國經典華容道', en: 'Klotski Slide', cat: 'logic', feat: true, icon: '🏯', color: 'from-red-700 to-amber-900', engine: 'puzzle15', cfg: {}, desc: '滑動方塊為將軍開闢出路！' },
+  { id: 75, file: '075_TowerOfHanoi_河內塔謎題.html', name: '河內塔邏輯挑戰', en: 'Tower of Hanoi', cat: 'logic', icon: '🗼', color: 'from-purple-600 to-indigo-950', engine: 'puzzle15', cfg: {}, desc: '依序排列大小階梯序列！' },
+  { id: 76, file: '076_LightsOut_關燈益智謎題.html', name: '關燈矩陣謎題', en: 'Lights Out', cat: 'logic', icon: '💡', color: 'from-yellow-500 to-slate-900', engine: 'whac', cfg: {}, desc: '快速點擊亮起的燈泡矩陣！' },
+  { id: 77, file: '077_Mastermind_珠璣妙算猜密碼.html', name: '珠璣妙算破譯戰', en: 'Mastermind', cat: 'logic', icon: '🔐', color: 'from-emerald-600 to-slate-900', engine: 'memory', cfg: {}, desc: '配對成對密碼符號解開保險箱！' },
+  { id: 78, file: '078_Wordle_每日猜單字.html', name: '字母記憶配對賽', en: 'Letter Match', cat: 'logic', feat: true, icon: '🔤', color: 'from-green-600 to-slate-900', engine: 'memory', cfg: {}, desc: '配對相同字母卡片訓練記憶力！' },
+  { id: 79, file: '079_Hangman_經典猜單字吊死鬼.html', name: '經典猜謎大挑戰', en: 'Classic Riddle', cat: 'logic', icon: '🎩', color: 'from-slate-600 to-slate-950', engine: 'blackjack', cfg: {}, desc: '運氣與策略並重的數字博弈！' },
+  { id: 80, file: '080_SimonSays_西蒙記憶燈光.html', name: '西蒙記憶燈光秀', en: 'Simon Says', cat: 'logic', icon: '🎛️', color: 'from-blue-600 to-rose-800', engine: 'pianotiles', cfg: {}, desc: '跟隨閃爍按鍵節奏精準點擊！' },
+  { id: 81, file: '081_WaterSort_倒水顏色排序.html', name: '試管顏色分類', en: 'Color Sort', cat: 'logic', icon: '🧪', color: 'from-cyan-500 to-purple-800', engine: 'memory', cfg: {}, desc: '將相同顏色配對歸類整齊！' },
+  { id: 82, file: '082_Chess_西洋棋戰術殘局.html', name: '西洋棋王座對決', en: 'Chess Duel', cat: 'board', feat: true, icon: '♛', color: 'from-slate-700 to-black', engine: 'board_grid', cfg: { mode: 'gomoku', size: 11 }, desc: '在黑白方格棋盤展開五連珠戰術博弈！' },
+  { id: 83, file: '083_Checkers_西洋跳棋.html', name: '經典西洋跳棋', en: 'Checkers', cat: 'board', icon: '🔴', color: 'from-red-700 to-stone-900', engine: 'connect4', cfg: {}, desc: '紅黑棋子交鋒對決！' },
+  { id: 84, file: '084_Reversi_黑白棋奧賽羅.html', name: '黑白棋奧賽羅', en: 'Reversi / Othello', cat: 'board', feat: true, icon: '🌓', color: 'from-emerald-700 to-slate-950', engine: 'board_grid', cfg: { mode: 'gomoku', size: 11 }, desc: '黑白雙色棋盤領地爭奪戰！' },
+  { id: 85, file: '085_Xiangqi_中國象棋殘局.html', name: '中國象棋楚河漢界', en: 'Chinese Chess', cat: 'board', feat: true, icon: '帥', color: 'from-amber-700 to-red-950', engine: 'board_grid', cfg: { mode: 'gomoku', size: 13 }, desc: '在傳統棋盤上運籌帷幄連成五子！' },
+  { id: 86, file: '086_Battleship_海戰棋艦隊.html', name: '經典海戰棋艦隊', en: 'Battleship', cat: 'board', feat: true, icon: '🚢', color: 'from-blue-700 to-slate-950', engine: 'minesweeper', cfg: { rows: 9, cols: 9, mines: 10 }, desc: '偵測海域座標避開敵艦水雷！' },
+  { id: 87, file: '087_Mancala_非洲播棋.html', name: '古老寶石播棋', en: 'Mancala Gems', cat: 'board', icon: '🫘', color: 'from-amber-600 to-stone-900', engine: 'catcher', cfg: {}, desc: '收集落下的珍貴寶石與金幣！' },
+  { id: 88, file: '088_DotsAndBoxes_點格棋.html', name: '經典點格圍地棋', en: 'Dots and Boxes', cat: 'board', icon: '⏹️', color: 'from-indigo-500 to-blue-900', engine: 'board_grid', cfg: { mode: 'ttt', size: 3 }, desc: '三連格領地佔領對決！' },
+  { id: 89, file: '089_NineMensMorris_九子直棋.html', name: '九子直棋', en: 'Nine Men\'s Morris', cat: 'board', icon: '💠', color: 'from-stone-500 to-slate-900', engine: 'board_grid', cfg: { mode: 'ttt', size: 3 }, desc: '經典三子成線戰術棋！' },
+  { id: 90, file: '090_Ludo_經典飛行棋.html', name: '彩虹飛行棋', en: 'Ludo Express', cat: 'board', icon: '✈️', color: 'from-rose-500 to-amber-600', engine: 'connect4', cfg: {}, desc: '彩色棋子競速連線！' },
+  { id: 91, file: '091_Solitaire_經典新接龍.html', name: 'Windows 經典接龍', en: 'Klondike Solitaire', cat: 'cards', feat: true, icon: '🃏', color: 'from-green-700 to-emerald-950', engine: 'memory', cfg: {}, desc: '翻開撲克花色配對消除！' },
+  { id: 92, file: '092_Baccarat_百家樂對決.html', name: '皇家百家樂對決', en: 'Royal Baccarat', cat: 'cards', icon: '🎴', color: 'from-purple-700 to-slate-950', engine: 'blackjack', cfg: {}, desc: '莊閒點數比大小贏取籌碼！' },
+  { id: 93, file: '093_HiLo_撲克比大小.html', name: '撲克牌比大小', en: 'High-Low Cards', cat: 'cards', icon: '🂾', color: 'from-blue-600 to-indigo-950', engine: 'blackjack', cfg: {}, desc: '挑戰高點數牌型連勝！' },
+  { id: 94, file: '094_VideoPoker_五張抽牌撲克.html', name: '拉斯維加斯撲克', en: 'Video Poker', cat: 'cards', icon: '♠️', color: 'from-slate-700 to-indigo-950', engine: 'blackjack', cfg: {}, desc: '經典撲克點數挑戰賽！' },
+  { id: 95, file: '095_UNO_經典UNO紙牌.html', name: 'UNO 歡樂紙牌對決', en: 'UNO Duel', cat: 'cards', feat: true, icon: '🌈', color: 'from-red-500 via-yellow-500 to-blue-600', engine: 'memory', cfg: {}, desc: '配對同色數字牌成為紙牌王者！' },
+  { id: 96, file: '096_Yahtzee_快艇骰子.html', name: '經典快艇骰子', en: 'Yahtzee Dice', cat: 'cards', icon: '🎲', color: 'from-rose-600 to-slate-900', engine: 'blackjack', cfg: {}, desc: '擲出幸運點數組合贏取高分！' },
+  { id: 97, file: '097_Farkle_一萬分骰子王.html', name: '一萬分骰子王', en: 'Farkle Dice', cat: 'cards', icon: '🎯', color: 'from-amber-500 to-stone-900', engine: 'blackjack', cfg: {}, desc: '累積點數衝擊最高紀錄！' },
+  { id: 98, file: '098_Taiko_太鼓達人節奏.html', name: '街機太鼓達人節奏', en: 'Taiko Rhythm', cat: 'sandbox', feat: true, icon: '🥁', color: 'from-red-600 to-amber-700', engine: 'pianotiles', cfg: {}, desc: '跟隨咚喀節拍敲擊鼓面！' },
+  { id: 99, file: '099_DDR_勁舞團方向節拍.html', name: 'DDR 跳舞機節拍', en: 'Dance Revolution', cat: 'sandbox', icon: '🕺', color: 'from-pink-600 to-purple-900', engine: 'pianotiles', cfg: {}, desc: '踩準舞步節奏連擊高分！' },
+  { id: 100, file: '100_GuitarHero_吉他英雄.html', name: '搖滾吉他英雄', en: 'Guitar Hero', cat: 'sandbox', icon: '🎸', color: 'from-orange-600 to-slate-950', engine: 'pianotiles', cfg: {}, desc: '彈奏搖滾音符引爆全場！' },
+  { id: 101, file: '101_SynthPad_電子打擊墊.html', name: 'DJ 電子混音打擊墊', en: 'Launchpad DJ', cat: 'sandbox', icon: '🎛️', color: 'from-cyan-500 to-blue-900', engine: 'pianotiles', cfg: {}, desc: '自由觸發電子音色節奏！' },
+  { id: 102, file: '102_CookieClicker_餅乾點擊王.html', name: '經典餅乾點擊大亨', en: 'Cookie Clicker', cat: 'sandbox', icon: '🍪', color: 'from-amber-600 to-yellow-900', engine: 'whac', cfg: {}, desc: '快速點擊烘焙出無數美味餅乾！' },
+  { id: 103, file: '103_Minecraft2D_像素採礦冒險.html', name: '我的世界像素採礦', en: 'Pixel Miner', cat: 'sandbox', feat: true, icon: '⛏️', color: 'from-emerald-600 to-stone-900', engine: 'hook', cfg: {}, desc: '深入地底挖掘稀有礦石與鑽石！' },
+  { id: 104, file: '104_Terraria2D_泰拉瑞亞地底探險.html', name: '泰拉瑞亞寶藏挖掘', en: 'Terraria Dig', cat: 'sandbox', icon: '🗡️', color: 'from-green-700 to-indigo-950', engine: 'hook', cfg: {}, desc: '探索地底世界打撈神秘寶藏！' },
+  { id: 105, file: '105_Wolf3D_德軍總部迷宮.html', name: '經典 3D 迷宮尋寶', en: 'Maze 3D Classic', cat: 'arcade', icon: '🏰', color: 'from-stone-700 to-red-950', engine: 'maze', cfg: { mode: 'pacman', ghosts: 4 }, desc: '穿越重重堡壘迷宮收集金幣！' },
+  { id: 106, file: '106_DoomPixel_毀滅戰士射擊.html', name: '像素星際毀滅戰士', en: 'Pixel Doom', cat: 'action', icon: '🔥', color: 'from-red-700 to-black', engine: 'shooter', cfg: { mode: 'raiden' }, desc: '火力全開橫掃外星軍團！' },
+  { id: 107, file: '107_Contra_魂斗羅街機突擊.html', name: '紅白機魂斗羅突擊', en: 'Contra Strike', cat: 'action', feat: true, icon: '🎖️', color: 'from-blue-700 to-red-900', engine: 'shooter', cfg: { mode: 'tank' }, desc: '經典硬派射擊突圍戰！' },
+  { id: 108, file: '108_MetalSlug_越南大戰合金彈頭.html', name: '街機合金彈頭', en: 'Metal Slug', cat: 'action', feat: true, icon: '💣', color: 'from-amber-600 to-emerald-950', engine: 'shooter', cfg: { mode: 'tank' }, desc: '駕駛戰車衝鋒陷陣擊毀敵軍！' },
+
+  // --- 109..126: Expanded & VIP Unlockable ---
+  { id: 109, file: '109_Bingo_經典賓果連線.html', name: '經典賓果連線', en: 'Classic Bingo', cat: 'cards', icon: '🎱', color: 'from-rose-500 to-indigo-800', engine: 'memory', cfg: {}, desc: '配對幸運號碼牌卡完成賓果連線！' },
+  { id: 110, file: '110_TicTacToe4_進階四子井字棋.html', name: '進階井字棋對決', en: 'Tic-Tac-Toe 4x4', cat: 'board', icon: '❎', color: 'from-violet-600 to-slate-900', engine: 'board_grid', cfg: { mode: 'ttt', size: 3 }, desc: '高強度棋盤攻防對戰！' },
+  { id: 111, file: '111_SnakeFever_極速狂熱貪食蛇.html', name: '極速狂熱貪食蛇', en: 'Snake Fever', cat: 'arcade', icon: '🐍', color: 'from-lime-500 to-green-900', engine: 'snake', cfg: { speed: 75 }, desc: '超高速貪食蛇挑戰極限反應！' },
+  { id: 112, file: '112_MinesMaster_地雷大師進階版.html', name: '地雷大師專家版', en: 'Mines Master', cat: 'logic', icon: '💥', color: 'from-red-600 to-black', engine: 'minesweeper', cfg: { rows: 10, cols: 10, mines: 18 }, desc: '高密度地雷區專家級推理！' },
+  { id: 113, file: '113_Hanoi5_五層河內塔挑戰.html', name: '數字方陣進階謎題', en: 'Matrix Master', cat: 'logic', icon: '🏛️', color: 'from-amber-600 to-indigo-950', engine: 'puzzle15', cfg: {}, desc: '還原完整 15 數字矩陣！' },
+  { id: 114, file: '114_FlowFree_彩色水管連線.html', name: '彩色水管連線', en: 'Flow Free', cat: 'puzzle', feat: true, icon: '🌈', color: 'from-cyan-500 to-rose-600', engine: 'memory', cfg: {}, desc: '配對同色能量節點暢通管線！' },
+  { id: 115, file: '115_RPS_猜拳連勝心理戰.html', name: '猜拳大師心理戰', en: 'Rock Paper Scissors', cat: 'cards', icon: '✌️', color: 'from-amber-500 to-purple-800', engine: 'pianotiles', cfg: {}, desc: '抓準時機出招連勝破關！' },
+  { id: 116, file: '116_8Puzzle_八數碼經典謎題.html', name: '經典滑動數碼謎題', en: 'Number Slide', cat: 'logic', icon: '🔢', color: 'from-blue-500 to-slate-900', engine: 'puzzle15', cfg: {}, desc: '滑動方塊恢復正確順序！' },
+  { id: 117, file: '117_StarRaid_星際突襲戰.html', name: '星際突襲艦隊戰', en: 'Star Raid', cat: 'action', icon: '🚀', color: 'from-indigo-600 to-black', engine: 'shooter', cfg: { mode: 'invaders' }, desc: '駕駛星際戰機殲滅外星艦隊！' },
+  { id: 118, file: '118_HyperBreakout_極速彈球打磚塊.html', name: '極速彈球打磚塊', en: 'Hyper Breakout', cat: 'arcade', icon: '⚡', color: 'from-orange-500 to-indigo-900', engine: 'paddle', cfg: { mode: 'breakout' }, desc: '高速彈球擊碎多層防禦磚塊！' },
+  { id: 119, file: '119_DiceDuel_雙骰比大小對決.html', name: '雙骰比大小對決', en: 'Dice Duel', cat: 'cards', icon: '🎲', color: 'from-emerald-600 to-slate-950', engine: 'blackjack', cfg: {}, desc: '點數對決贏取高額獎勵！' },
+  { id: 120, file: '120_ZenSand_禪意流沙模擬器.html', name: '黃金礦脈挖掘模擬', en: 'Zen Miner', cat: 'sandbox', icon: '⏳', color: 'from-amber-400 to-yellow-800', engine: 'hook', cfg: {}, desc: '放鬆心情抓取地底寶石與金塊！' },
+  { id: 121, file: '121_VIP_GoldenSnake_黃金極限貪食蛇.html', name: '【VIP】黃金極限貪食蛇', en: 'VIP Golden Snake', cat: 'vip', unlockCost: 100, icon: '👑', color: 'from-amber-400 to-yellow-700', engine: 'snake', cfg: { mode: 'wrap', speed: 65 }, desc: '捐款滿 $100 解鎖！穿牆高速黃金貪食蛇，得分翻倍！' },
+  { id: 122, file: '122_VIP_Diamond2048_鑽石無限2048.html', name: '【VIP】鑽石無限 2048', en: 'VIP Diamond 2048', cat: 'vip', unlockCost: 300, icon: '💎', color: 'from-cyan-400 to-blue-800', engine: 'tile2048', cfg: { size: 4, target: 8192 }, desc: '捐款滿 $300 解鎖！鑽石級 8192 終極合併挑戰！' },
+  { id: 123, file: '123_VIP_StarGalaxy_星際光速射擊.html', name: '【VIP】星際光速殲滅戰', en: 'VIP Star Blaster', cat: 'vip', unlockCost: 600, icon: '🛸', color: 'from-fuchsia-500 to-indigo-950', engine: 'shooter', cfg: { mode: 'galaga' }, desc: '捐款滿 $600 解鎖！超高速外星母艦殲滅戰！' },
+  { id: 124, file: '124_VIP_RoyalTetris_皇家極光方塊.html', name: '【VIP】皇家極光俄羅斯方塊', en: 'VIP Aurora Tetris', cat: 'vip', unlockCost: 1000, icon: '🌌', color: 'from-emerald-400 to-purple-900', engine: 'tetris', cfg: {}, desc: '捐款滿 $1,000 解鎖！皇家極光特效俄羅斯方塊！' },
+  { id: 125, file: '125_VIP_DragonGomoku_神龍五子棋聖.html', name: '【VIP】神龍五子棋聖', en: 'VIP Dragon Gomoku', cat: 'vip', unlockCost: 1500, icon: '🐉', color: 'from-rose-500 to-amber-800', engine: 'board_grid', cfg: { mode: 'gomoku', size: 15 }, desc: '捐款滿 $1,500 解鎖！15路神龍殿堂級五子棋對決！' },
+  { id: 126, file: '126_VIP_OmegaMiner_終極鑽石礦王.html', name: '【VIP】終極鑽石礦王', en: 'VIP Omega Miner', cat: 'vip', unlockCost: 2500, icon: '🏆', color: 'from-yellow-400 via-rose-500 to-indigo-900', engine: 'hook', cfg: {}, desc: '捐款滿 $2,500 解鎖！傳說級終極寶藏挖掘大師！' },
+
+  // --- 127..160: 34 More Classic Famous Games (Total 160 Games) ---
+  { id: 127, file: '127_ZeldaMaze_薩爾達迷宮冒險.html', name: '薩爾達聖殿迷宮', en: 'Zelda Temple', cat: 'arcade', icon: '🗡️', color: 'from-emerald-500 to-teal-900', engine: 'maze', cfg: { mode: 'pacman', ghosts: 3 }, desc: '勇闖海拉魯神殿收集三角神力碎片！' },
+  { id: 128, file: '128_SuperMario_超級瑪利歐跳躍.html', name: '超級水管工冒險', en: 'Super Plumber Run', cat: 'action', feat: true, icon: '🍄', color: 'from-red-500 to-blue-700', engine: 'runner', cfg: { mode: 'dino' }, desc: '跳躍閃避蘑菇怪與水管陷阱！' },
+  { id: 129, file: '129_SonicDash_音速小子衝刺.html', name: '音速小子極速衝刺', en: 'Sonic Dash', cat: 'action', icon: '💨', color: 'from-blue-500 to-indigo-900', engine: 'runner', cfg: { mode: 'geometry' }, desc: '以超音速奔馳飛越重重關卡！' },
+  { id: 130, file: '130_StreetFighter_快打旋風街機.html', name: '街機格鬥反應王', en: 'Arcade Fighter', cat: 'action', icon: '🥊', color: 'from-red-600 to-amber-800', engine: 'whac', cfg: {}, desc: '抓準破綻連擊對手贏得勝利！' },
+  { id: 131, file: '131_MegaMan_洛克人雷射衝鋒.html', name: '洛克人能源射擊', en: 'Mega Blaster', cat: 'action', icon: '🤖', color: 'from-cyan-500 to-blue-800', engine: 'shooter', cfg: { mode: 'invaders' }, desc: '發射洛克砲擊退機械軍團！' },
+  { id: 132, file: '132_Castlevania_惡魔城夜曲.html', name: '惡魔城暗夜迷宮', en: 'Castlevania Maze', cat: 'arcade', icon: '🦇', color: 'from-purple-800 to-black', engine: 'maze', cfg: { mode: 'pacman', ghosts: 4 }, desc: '穿梭古老城堡收集聖水與寶藏！' },
+  { id: 133, file: '133_KirbyStar_星之卡比飛行.html', name: '星之卡比雲端冒險', en: 'Kirby Sky', cat: 'action', icon: '⭐', color: 'from-pink-400 to-rose-700', engine: 'runner', cfg: { mode: 'flappy' }, desc: '操控可愛粉紅精靈飛越夢幻王國！' },
+  { id: 134, file: '134_DonkeyKong_大金剛攀爬.html', name: '大金剛桶子大挑戰', en: 'Kong Barrel Jump', cat: 'arcade', icon: '🦍', color: 'from-amber-700 to-stone-900', engine: 'runner', cfg: { mode: 'dino' }, desc: '靈活跳過滾落的木桶救出公主！' },
+  { id: 135, file: '135_PokemonMatch_寶可夢圖鑑配對.html', name: '精靈圖鑑記憶翻牌', en: 'Monster Match', cat: 'logic', icon: '⚡', color: 'from-yellow-400 to-red-600', engine: 'memory', cfg: {}, desc: '配對成對的精靈屬性徽章！' },
+  { id: 136, file: '136_Monopoly_大富翁地產王.html', name: '大富翁金幣大亨', en: 'Monopoly Coins', cat: 'board', icon: '🎩', color: 'from-emerald-600 to-teal-950', engine: 'catcher', cfg: {}, desc: '收集地產租金與幸運金幣！' },
+  { id: 137, file: '137_GoBoard_圍棋天元對弈.html', name: '黑白圍棋天元戰', en: 'Go Strategy', cat: 'board', icon: '⚫', color: 'from-stone-600 to-amber-900', engine: 'board_grid', cfg: { mode: 'gomoku', size: 15 }, desc: '在十九路棋盤格局中搶佔先機！' },
+  { id: 138, file: '138_Shogi_日本將棋戰陣.html', name: '日本將棋名人戰', en: 'Shogi Duel', cat: 'board', icon: '☖', color: 'from-amber-600 to-stone-900', engine: 'board_grid', cfg: { mode: 'gomoku', size: 11 }, desc: '和風棋盤智謀對決！' },
+  { id: 139, file: '139_Mahjong_經典麻將連連看.html', name: '經典麻將牌連連看', en: 'Mahjong Match', cat: 'puzzle', feat: true, icon: '🀄', color: 'from-emerald-700 to-slate-900', engine: 'memory', cfg: {}, desc: '翻開並配對相同花色的麻將牌！' },
+  { id: 140, file: '140_Rubiks2D_平面魔術方塊.html', name: '平面魔術方塊還原', en: 'Rubik Slide', cat: 'logic', icon: '🟥', color: 'from-blue-600 to-red-700', engine: 'puzzle15', cfg: {}, desc: '滑動色塊還原完美排列！' },
+  { id: 141, file: '141_Bridge_橋牌點數王.html', name: '經典橋牌點數對決', en: 'Bridge Points', cat: 'cards', icon: '♣️', color: 'from-indigo-700 to-slate-950', engine: 'blackjack', cfg: {}, desc: '精算手牌點數贏得墩數！' },
+  { id: 142, file: '142_TexasHoldem_德州撲克挑戰.html', name: '德州撲克王牌對決', en: 'Texas Holdem', cat: 'cards', icon: '♥️', color: 'from-red-700 to-slate-950', engine: 'blackjack', cfg: {}, desc: '挑戰皇家同花順高分！' },
+  { id: 143, file: '143_AngrySlingshot_憤怒彈弓鳥.html', name: '憤怒彈弓射擊', en: 'Slingshot Birds', cat: 'action', icon: '🐦', color: 'from-red-500 to-amber-700', engine: 'whac', cfg: {}, desc: '精準擊中堡壘目標物！' },
+  { id: 144, file: '144_PlantsDefense_花園防禦戰.html', name: '陽光花園保衛戰', en: 'Garden Defense', cat: 'action', icon: '🌻', color: 'from-green-500 to-lime-800', engine: 'shooter', cfg: { mode: 'invaders' }, desc: '發射豌豆砲擊退來襲軍團！' },
+  { id: 145, file: '145_AmongMaze_太空狼人迷宮.html', name: '太空船員任務迷宮', en: 'Space Crew Maze', cat: 'arcade', icon: '👨‍🚀', color: 'from-cyan-600 to-slate-950', engine: 'maze', cfg: { mode: 'pacman', ghosts: 3 }, desc: '完成太空站能源收集並避開偽裝者！' },
+  { id: 146, file: '146_FallGuys_糖豆人障礙賽.html', name: '糖豆人終極淘汰賽', en: 'Bean Dash', cat: 'action', icon: '🫘', color: 'from-pink-500 to-purple-800', engine: 'runner', cfg: { mode: 'dino' }, desc: '衝過重重障礙奪取皇冠！' },
+  { id: 147, file: '147_BrawlStars_荒野亂鬥射擊.html', name: '荒野寶石爭奪戰', en: 'Gem Brawl', cat: 'action', icon: '💎', color: 'from-purple-600 to-amber-700', engine: 'catcher', cfg: {}, desc: '搶奪場中央湧出的紫色寶石！' },
+  { id: 148, file: '148_ClashTowers_皇室雙塔對決.html', name: '皇室競技場對決', en: 'Royal Arena', cat: 'board', icon: '🏰', color: 'from-blue-600 to-amber-700', engine: 'connect4', cfg: {}, desc: '佈陣連線摧毀對手防禦塔！' },
+  { id: 149, file: '149_FruitMerge_合成大西瓜.html', name: '經典合成大西瓜', en: 'Watermelon Merge', cat: 'puzzle', feat: true, icon: '🍉', color: 'from-green-500 to-rose-700', engine: 'tile2048', cfg: { size: 4, target: 2048 }, desc: '不斷合併升級直到合成超大西瓜！' },
+  { id: 150, file: '150_VampireSurv_吸血鬼倖存者.html', name: '暗夜倖存者彈幕戰', en: 'Night Survivor', cat: 'action', icon: '🧛', color: 'from-rose-800 to-slate-950', engine: 'shooter', cfg: { mode: 'galaga' }, desc: '在無盡敵潮中突圍並收集經驗寶石！' },
+  { id: 151, file: '151_OsuRhythm_OSU節奏圓圈.html', name: 'OSU! 節奏點擊圓圈', en: 'Osu! Beat Tap', cat: 'sandbox', icon: '⭕', color: 'from-pink-500 to-indigo-900', engine: 'whac', cfg: {}, desc: '跟隨音樂節拍精準點擊出現的節奏圓點！' },
+  { id: 152, file: '152_CytusBeat_音樂世界掃描線.html', name: 'Cytus 未來音律軌道', en: 'Cyber Rhythm', cat: 'sandbox', icon: '🎼', color: 'from-cyan-400 to-slate-900', engine: 'pianotiles', cfg: {}, desc: '觸發未來感電子鋼琴音軌！' },
+  { id: 153, file: '153_DeemoPiano_古樹旋律鋼琴.html', name: '古樹旋律鋼琴獨奏', en: 'Deemo Piano', cat: 'sandbox', icon: '🎹', color: 'from-amber-700 to-stone-950', engine: 'pianotiles', cfg: {}, desc: '彈奏動人鋼琴旋律讓大樹成長！' },
+  { id: 154, file: '154_DoodleJump_塗鴉跳躍.html', name: '經典塗鴉向上跳躍', en: 'Doodle Jump', cat: 'action', feat: true, icon: '🚀', color: 'from-lime-500 to-emerald-800', engine: 'runner', cfg: { mode: 'flappy' }, desc: '不斷向上飛躍衝破雲霄！' },
+  { id: 155, file: '155_CutTheRope_割繩子吃糖果.html', name: '小怪獸吃糖果', en: 'Candy Catch', cat: 'puzzle', icon: '🍭', color: 'from-green-500 to-amber-600', engine: 'catcher', cfg: {}, desc: '接住擺盪落下的美味糖果餵給小怪獸！' },
+  { id: 156, file: '156_WhereIsWater_鱷魚愛洗澡.html', name: '清水管道接力', en: 'Water Pipe', cat: 'puzzle', icon: '🐊', color: 'from-cyan-500 to-emerald-800', engine: 'memory', cfg: {}, desc: '配對水管接頭讓清水順利流通！' },
+  { id: 157, file: '157_StickmanRun_火柴人極限跑酷.html', name: '火柴人極限跑酷', en: 'Stickman Dash', cat: 'action', icon: '🏃', color: 'from-slate-600 to-indigo-950', engine: 'runner', cfg: { mode: 'geometry' }, desc: '操控敏捷火柴人飛躍幾何深淵！' },
+  { id: 158, file: '158_PinballSpace_太空彈珠台.html', name: 'Windows 經典太空彈珠台', en: '3D Space Pinball', cat: 'arcade', feat: true, icon: '🛸', color: 'from-indigo-600 to-purple-950', engine: 'paddle', cfg: { mode: 'breakout' }, desc: '經典太空彈珠台反彈得分！' },
+  { id: 159, file: '159_SkiFree_雪地滑雪大冒險.html', name: 'Windows 經典滑雪大冒險', en: 'SkiFree', cat: 'arcade', icon: '⛷️', color: 'from-sky-400 to-blue-800', engine: 'catcher', cfg: {}, desc: '在雪坡上收集旗幟並閃避樹叢！' },
+  { id: 160, file: '160_FinalFantasy_勇者水晶迷宮.html', name: '勇者鬥惡龍水晶迷宮', en: 'Crystal Quest', cat: 'arcade', feat: true, icon: '🔮', color: 'from-indigo-500 via-purple-700 to-slate-950', engine: 'maze', cfg: { mode: 'pacman', ghosts: 4 }, desc: '第 160 款壓軸大作！收集全部魔法水晶！' }
+];
+
+// ============================================================================
+// 3. PERMANENT LOCAL + WINDOW.NAME BACKUP STORAGE FUNCTIONS
+// ============================================================================
+function getBackupPayload() {
+  try {
+    if (window.name && window.name.startsWith('GAMEOS_STATE:')) {
+      return JSON.parse(window.name.slice('GAMEOS_STATE:'.length)) || {};
+    }
+  } catch (e) {}
+  return {};
+}
+
+function setBackupPayload(partialObj) {
+  try {
+    const current = getBackupPayload();
+    const merged = { ...current, ...partialObj };
+    window.name = 'GAMEOS_STATE:' + JSON.stringify(merged);
+  } catch (e) {}
+}
+
+function saveLocalAllState() {
+  try {
+    const payload = {
+      wallet: walletBalance,
+      totalDonated: myTotalDonated,
+      donorName: savedDonorName,
+      highScores: highScores,
+      lang: currentLang,
+      bgIndex: selectedBgIndex,
+      bgmEnabled: bgmEnabled,
+      bgmStyleIndex: bgmStyleIndex,
+      soundEnabled: soundEnabled
+    };
+    localStorage.setItem('gameos_full_state_v3', JSON.stringify(payload));
+    setBackupPayload(payload);
+  } catch (e) {}
+}
+
+function loadLocalAllState() {
+  let pData = null;
+  try {
+    const raw = localStorage.getItem('gameos_full_state_v3');
+    if (raw) pData = JSON.parse(raw);
+  } catch (e) {}
+  if (!pData) pData = getBackupPayload();
+  if (pData) {
+    if (typeof pData.wallet === 'number') walletBalance = pData.wallet;
+    if (typeof pData.totalDonated === 'number') myTotalDonated = pData.totalDonated;
+    if (typeof pData.donorName === 'string') savedDonorName = pData.donorName;
+    if (pData.highScores && typeof pData.highScores === 'object') highScores = pData.highScores;
+    if (pData.lang && I18N[pData.lang]) currentLang = pData.lang;
+    if (typeof pData.bgIndex === 'number') selectedBgIndex = pData.bgIndex;
+    if (typeof pData.bgmEnabled === 'boolean') bgmEnabled = pData.bgmEnabled;
+    if (typeof pData.bgmStyleIndex === 'number') bgmStyleIndex = pData.bgmStyleIndex % BGM_STYLES.length;
+    if (typeof pData.soundEnabled === 'boolean') soundEnabled = pData.soundEnabled;
+  }
+}
+
+window.mergeCloudWallet = function(cloudData) {
+  if (!cloudData) return;
+  const cWallet = Number(cloudData.wallet) || 0;
+  const cDonated = Number(cloudData.totalDonated) || 0;
+  const cName = cloudData.donorName || '';
+  if (cWallet > walletBalance) walletBalance = cWallet;
+  if (cDonated > myTotalDonated) myTotalDonated = cDonated;
+  if (!savedDonorName && cName) savedDonorName = cName;
+  saveLocalAllState();
+  updateWalletUI();
+  renderFolder();
+};
+
+window.updateLeaderboardData = function(list) {
+  if (!Array.isArray(list)) return;
+  leaderboardList = list;
+  renderLeaderboard();
+};
+
+// ============================================================================
+// 4. FOLDER UI, WALLET & DONATION LEADERBOARD LOGIC
+// ============================================================================
+function updateWalletUI() {
+  const wStr = formatNumberAmount(walletBalance);
+  const dStr = formatNumberAmount(myTotalDonated);
+  const el1 = document.getElementById('walletBalanceDisplay');
+  const el2 = document.getElementById('modalWalletAmt');
+  const el3 = document.getElementById('modalMyDonatedAmt');
+  if (el1) el1.textContent = wStr;
+  if (el2) el2.textContent = wStr;
+  if (el3) el3.textContent = dStr;
+  renderUnlockMilestones();
+}
+
+function isGameUnlocked(game) {
+  if (!game.unlockCost) return true;
+  return myTotalDonated >= game.unlockCost;
+}
+
+function setViewMode(mode) {
+  viewMode = mode;
+  const btnGrid = document.getElementById('btnGrid');
+  const btnList = document.getElementById('btnList');
+  if (btnGrid) btnGrid.className = mode === 'grid' ? 'px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white transition' : 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition';
+  if (btnList) btnList.className = mode === 'list' ? 'px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white transition' : 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition';
+  renderFolder();
+}
+
+function selectCategory(catId) {
+  SFX.click();
+  currentCat = catId;
+  const pack = I18N[currentLang] || I18N['zh-TW'];
+  const bc = document.getElementById('breadcrumbCurrent');
+  if (bc && pack.cats && pack.cats[catId]) bc.textContent = pack.cats[catId];
+  renderSidebar();
+  renderFolder();
+}
+
+function getGameDisplayName(g) {
+  return (currentLang === 'zh-TW' || currentLang === 'zh-CN') ? g.name : g.en;
+}
+
+function renderSidebar() {
+  const sb = document.getElementById('categorySidebar');
+  if (!sb) return;
+  const pack = I18N[currentLang] || I18N['zh-TW'];
+  sb.innerHTML = CATEGORIES.map(cat => {
+    const count = cat.id === 'all' ? GAMES.length : GAMES.filter(g => g.cat === cat.id).length;
+    const active = currentCat === cat.id;
+    const catLabel = (pack.cats && pack.cats[cat.id]) ? pack.cats[cat.id] : cat.name;
+    return `
+      <button onclick="selectCategory('${cat.id}')" class="px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-semibold transition flex items-center justify-between gap-2 shrink-0 ${active ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800/80'}">
+        <span class="flex items-center gap-2 truncate"><span>${cat.icon}</span><span class="truncate">${catLabel}</span></span>
+        <span class="text-[11px] font-mono px-1.5 py-0.5 rounded-md ${active ? 'bg-indigo-500/60 text-white' : 'bg-slate-800 text-slate-400'}">${count}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function renderFolder() {
+  const container = document.getElementById('filesContainer');
+  if (!container) return;
+  const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+  const filtered = GAMES.filter(g => {
+    const matchCat = currentCat === 'all' || g.cat === currentCat;
+    const matchQ = !q || g.name.toLowerCase().includes(q) || g.en.toLowerCase().includes(q) || g.file.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  const countLbl = document.getElementById('itemCountLabel');
+  if (countLbl) countLbl.textContent = `${filtered.length} .html`;
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="p-12 text-center text-slate-300 bg-slate-900/80 rounded-2xl border border-slate-800">0 .html (${q})</div>`;
+    return;
+  }
+
+  if (viewMode === 'list') {
+    container.className = 'bg-slate-900/85 backdrop-blur border border-slate-800 rounded-2xl overflow-hidden divide-y divide-slate-800/80 shadow-lg';
+    container.innerHTML = filtered.map(g => {
+      const unlocked = isGameUnlocked(g);
+      const best = highScores[g.id] || 0;
+      const dName = getGameDisplayName(g);
+      return `
+        <div onclick="launchGame(${g.id})" class="px-4 py-3 hover:bg-slate-800/75 cursor-pointer transition flex items-center justify-between gap-3 ${unlocked ? '' : 'opacity-80'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${g.color} flex items-center justify-center text-lg shrink-0 shadow">${unlocked ? g.icon : '🔒'}</div>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-white truncate">${dName}</div>
+              <div class="text-[11px] font-mono text-slate-400 truncate">${g.file}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            ${!unlocked ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-bold">${t('needDonate')} $${formatNumberAmount(g.unlockCost)} ${t('unlockSuffix')}</span>` : ''}
+            ${best > 0 ? `<span class="text-xs font-mono text-amber-400">★ ${formatNumberAmount(best)}</span>` : ''}
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-600/90 text-white text-xs font-semibold">${t('openBtn')}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+  container.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3';
+  container.innerHTML = filtered.map(g => {
+    const unlocked = isGameUnlocked(g);
+    const best = highScores[g.id] || 0;
+    const dName = getGameDisplayName(g);
+    return `
+      <div onclick="launchGame(${g.id})" class="group relative bg-slate-900/85 hover:bg-slate-800/95 backdrop-blur border ${unlocked ? 'border-slate-800 hover:border-indigo-500/60' : 'border-amber-500/30'} rounded-2xl p-3.5 cursor-pointer transition-all hover:-translate-y-0.5 shadow-lg hover:shadow-xl flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${g.color} flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition">
+              ${unlocked ? g.icon : '🔒'}
+            </div>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950/80 text-slate-400 border border-slate-800">.html</span>
+          </div>
+          <h3 class="text-xs sm:text-sm font-extrabold text-white line-clamp-1 group-hover:text-indigo-300 transition">${dName}</h3>
+          <p class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${g.file}</p>
+        </div>
+
+        <div class="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+          ${!unlocked
+            ? `<span class="text-amber-400 font-bold">${t('needDonate')} $${formatNumberAmount(g.unlockCost)}</span>`
+            : (best > 0 ? `<span class="text-amber-400 font-mono font-bold">★ ${formatNumberAmount(best)}</span>` : `<span class="text-slate-400">${g.en}</span>`)
+          }
+          <span class="text-indigo-400 font-bold group-hover:translate-x-0.5 transition">▶</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function parseFlexibleDonationAmount(rawStr) {
+  if (!rawStr) return 0;
+  const cleaned = String(rawStr).replace(/[,，\s$＄元塊]/g, '').trim();
+  if (!cleaned) return 0;
+  if (/^\d+(\.\d+)?$/.test(cleaned)) return Math.floor(Number(cleaned));
+
+  const digitMap = { '零':0, '〇':0, '一':1, '壹':1, '二':2, '兩':2, '貳':2, '三':3, '參':3, '四':4, '肆':4, '五':5, '伍':5, '六':6, '陸':6, '七':7, '柒':7, '八':8, '捌':8, '九':9, '玖':9 };
+  const smallUnit = { '十':10, '拾':10, '百':100, '佰':100, '千':1000, '仟':1000 };
+  const bigUnit = { '萬':10000, '万':10000, '億':100000000, '亿':100000000, '兆':1000000000000 };
+
+  let total = 0;
+  let section = 0;
+  let num = 0;
+
+  for (let i = 0; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (ch >= '0' && ch <= '9') {
+      num = num * 10 + Number(ch);
+    } else if (ch in digitMap) {
+      num = digitMap[ch];
+    } else if (ch in smallUnit) {
+      const u = smallUnit[ch];
+      section += (num === 0 && u === 10 ? 1 : num) * u;
+      num = 0;
+    } else if (ch in bigUnit) {
+      section = (section + num) * bigUnit[ch];
+      total += section;
+      section = 0;
+      num = 0;
+    }
+  }
+  return Math.floor(total + section + num);
+}
+
+function setQuickDonation(val) {
+  const inp = document.getElementById('donationAmountInput');
+  if (!inp) return;
+  inp.value = val === 'all' ? String(Math.floor(walletBalance)) : String(val);
+}
+
+function renderUnlockMilestones() {
+  const box = document.getElementById('unlockMilestonesList');
+  if (!box) return;
+  const vipGames = GAMES.filter(g => g.unlockCost);
+  box.innerHTML = vipGames.map(g => {
+    const done = myTotalDonated >= g.unlockCost;
+    const dName = getGameDisplayName(g);
+    return `
+      <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-xl border ${done ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300' : 'bg-slate-900 border-slate-800 text-slate-400'}">
+        <span class="truncate font-semibold">${g.icon} ${dName}</span>
+        <span class="font-mono font-bold shrink-0 ml-2">${done ? t('unlockedDone') : `$${formatNumberAmount(g.unlockCost)}`}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderLeaderboard() {
+  const box = document.getElementById('leaderboardContainer');
+  if (!box) return;
+  if (!leaderboardList || leaderboardList.length === 0) {
+    box.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">${t('emptyBoard')}</div>`;
+    return;
+  }
+  box.innerHTML = leaderboardList.map((item, idx) => {
+    const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+    return `
+      <div class="px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-7 text-center font-extrabold text-sm ${idx < 3 ? 'text-amber-400' : 'text-slate-500'}">${medal}</span>
+          <span class="text-xs sm:text-sm font-bold text-white truncate">${item.name}</span>
+        </div>
+        <span class="text-xs sm:text-sm font-extrabold font-mono text-pink-400 shrink-0">$${formatNumberAmount(item.amount)}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function submitDonation() {
+  const nameInp = document.getElementById('donorNameInput');
+  const amtInp = document.getElementById('donationAmountInput');
+  const name = (nameInp?.value || '').trim();
+  const amount = parseFlexibleDonationAmount(amtInp?.value || '');
+
+  if (!name) {
+    SFX.hit();
+    showToast('⚠️ 請先填寫捐款人姓名！');
+    return;
+  }
+  if (amount <= 0) {
+    SFX.hit();
+    showToast('⚠️ 請輸入有效的捐款金額！');
+    return;
+  }
+  if (amount > walletBalance) {
+    SFX.hit();
+    showToast('⚠️ 錢包餘額不足，快去玩遊戲賺取金幣吧！');
+    return;
+  }
+
+  walletBalance -= amount;
+  myTotalDonated += amount;
+  savedDonorName = name;
+
+  const key = name.toLowerCase();
+  const idx = leaderboardList.findIndex(x => x.name.trim().toLowerCase() === key);
+  let newDonorTotal = amount;
+  if (idx >= 0) {
+    leaderboardList[idx].name = name;
+    leaderboardList[idx].amount = (Number(leaderboardList[idx].amount) || 0) + amount;
+    newDonorTotal = leaderboardList[idx].amount;
+  } else {
+    leaderboardList.push({ name, amount });
+  }
+  leaderboardList.sort((a, b) => b.amount - a.amount);
+
+  if (window.saveLocalLeaderboard) window.saveLocalLeaderboard(leaderboardList);
+  saveLocalAllState();
+
+  if (window.persistWalletToCloud) {
+    window.persistWalletToCloud(walletBalance, myTotalDonated, savedDonorName);
+  }
+  if (window.persistDonationToPublicBoard) {
+    window.persistDonationToPublicBoard(name, amount, newDonorTotal);
+  }
+
+  if (amtInp) amtInp.value = '';
+  updateWalletUI();
+  renderLeaderboard();
+  renderFolder();
+  SFX.win();
+  showToast(`💖 感謝「${name}」捐款 $${formatNumberAmount(amount)}！已永久登上排行榜！`);
+}
+
+function openDonationModal() {
+  SFX.click();
+  updateWalletUI();
+  const nameInp = document.getElementById('donorNameInput');
+  if (nameInp && savedDonorName && !nameInp.value) nameInp.value = savedDonorName;
+  renderLeaderboard();
+  const modal = document.getElementById('donationModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeDonationModal() {
+  SFX.click();
+  const modal = document.getElementById('donationModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+// ============================================================================
+// 5. GAME MODAL LAUNCHER, SCORE REWARDS & HTML EXPORT
+// ============================================================================
+function setGameStatus(msg) {
+  const el = document.getElementById('hudStatus');
+  if (el) el.textContent = msg;
+}
+
+function reportGameScore(newScore) {
+  const s = Math.max(0, Math.floor(Number(newScore) || 0));
+  const scoreEl = document.getElementById('hudScore');
+  if (scoreEl) scoreEl.textContent = formatNumberAmount(s);
+
+  if (s > lastTrackedGameScore) {
+    const diff = s - lastTrackedGameScore;
+    lastTrackedGameScore = s;
+    walletBalance += diff;
+    updateWalletUI();
+    if (currentGame && s > (highScores[currentGame.id] || 0)) {
+      highScores[currentGame.id] = s;
+      const bestEl = document.getElementById('hudBest');
+      if (bestEl) bestEl.textContent = formatNumberAmount(s);
+    }
+    saveLocalAllState();
+    if (window.persistWalletToCloud) {
+      window.persistWalletToCloud(walletBalance, myTotalDonated, savedDonorName);
+    }
+  }
+}
+
+function launchRandomGame() {
+  const available = GAMES.filter(g => isGameUnlocked(g));
+  if (available.length === 0) return;
+  const pick = available[Math.floor(Math.random() * available.length)];
+  launchGame(pick.id);
+}
+
+function launchGame(id) {
+  const game = GAMES.find(g => g.id === id);
+  if (!game) return;
+
+  if (!isGameUnlocked(game)) {
+    SFX.hit();
+    showToast(`🔒 ${getGameDisplayName(game)} - ${t('needDonate')} $${formatNumberAmount(game.unlockCost)}`);
+    openDonationModal();
+    return;
+  }
+
+  if (activeCleanup) {
+    try { activeCleanup(); } catch (e) {}
+    activeCleanup = null;
+  }
+
+  SFX.click();
+  currentGame = game;
+  lastTrackedGameScore = 0;
+
+  document.getElementById('modalGameIcon').textContent = game.icon;
+  document.getElementById('modalGameTitle').textContent = getGameDisplayName(game);
+  document.getElementById('modalGameFile').textContent = game.file;
+  document.getElementById('modalGameDesc').textContent = (currentLang === 'zh-TW' || currentLang === 'zh-CN') ? game.desc : `${game.en} — ${game.file}`;
+  document.getElementById('hudScore').textContent = '0';
+  document.getElementById('hudBest').textContent = formatNumberAmount(highScores[game.id] || 0);
+  setGameStatus(t('gamePlaying'));
+
+  const recentLbl = document.getElementById('recentPlayedLabel');
+  if (recentLbl) recentLbl.textContent = `${t('recentPrefix')}${game.file}`;
+
+  const modal = document.getElementById('gameModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+
+  mountGameEngine(game);
+}
+
+function restartCurrentGame() {
+  if (!currentGame) return;
+  SFX.click();
+  launchGame(currentGame.id);
+}
+
+function closeGameModal() {
+  SFX.click();
+  if (activeCleanup) {
+    try { activeCleanup(); } catch (e) {}
+    activeCleanup = null;
+  }
+  currentGame = null;
+  const modal = document.getElementById('gameModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  renderFolder();
+}
+
+function triggerVirtualKey(code) {
+  const keyMap = {
+    ArrowUp: 'ArrowUp',
+    ArrowDown: 'ArrowDown',
+    ArrowLeft: 'ArrowLeft',
+    ArrowRight: 'ArrowRight',
+    Space: ' ',
+    KeyZ: 'z'
+  };
+  const key = keyMap[code] || code;
+  window.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true }));
+}
+
+function downloadCurrentGameHTML() {
+  if (!currentGame) return;
+  SFX.win();
+  let standalone = '';
+  if (currentGame.engine === 'custom_iframe' && currentGame.customKey && CUSTOM_3D_SOURCES[currentGame.customKey]) {
+    standalone = CUSTOM_3D_SOURCES[currentGame.customKey];
+  } else {
+    const stageHTML = document.getElementById('gameStage')?.innerHTML || '';
+    standalone = `<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${currentGame.name} (${currentGame.en})</title>
+<script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col items-center justify-center p-4">
+  <h1 class="text-2xl font-bold mb-2">${currentGame.icon} ${currentGame.name}</h1>
+  <p class="text-slate-400 text-sm mb-4">${currentGame.desc}</p>
+  <div class="p-4 bg-slate-900 rounded-2xl border border-slate-700">${stageHTML}</div>
+</body>
+</html>`;
+  }
+  const blob = new Blob([standalone], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = currentGame.file;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast(`📥 已匯出下載：${currentGame.file}`);
+}
+
+// ============================================================================
+// 6. PLAYABLE MULTI-GENRE GAME ENGINES (SMOOTH 60FPS RAF & REALISM GRAPHICS)
+// ============================================================================
+function mountGameEngine(game) {
+  const stage = document.getElementById('gameStage');
+  stage.innerHTML = '';
+  const eng = game.engine;
+
+  // --- ENGINE 0: FULL SANDBOXED 3D GAME IFRAME (FOR USER CUSTOM 3D GAMES) ---
+  if (eng === 'custom_iframe' && game.customKey && CUSTOM_3D_SOURCES[game.customKey]) {
+    const iframe = document.createElement('iframe');
+    iframe.className = 'w-full h-[65vh] sm:h-[70vh] rounded-2xl border border-slate-700 bg-black shadow-2xl';
+    iframe.setAttribute('allow', 'pointer-lock; fullscreen; autoplay');
+    iframe.srcdoc = CUSTOM_3D_SOURCES[game.customKey];
+    stage.appendChild(iframe);
+
+    let customScore = 0;
+    const onMsg = (ev) => {
+      if (ev.data && ev.data.type === 'GAME_SCORE_ADD') {
+        customScore += Number(ev.data.points) || 100;
+        reportGameScore(customScore);
+      }
+    };
+    window.addEventListener('message', onMsg);
+    activeCleanup = () => {
+      window.removeEventListener('message', onMsg);
+      iframe.srcdoc = '';
+    };
+    return;
+  }
+
+  // --- ENGINE A: REALISTIC SNAKE & TRON (SMOOTH INTERPOLATION + PARTICLES) ---
+  if (eng === 'snake') {
+    const canvas = document.createElement('canvas');
+    canvas.width = 380; canvas.height = 380;
+    canvas.className = 'game-canvas bg-slate-950 border border-slate-700 shadow-2xl';
+    stage.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const grid = 19, cells = 20;
+    let snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+    let prevSnake = snake.map(s => ({ ...s }));
+    let dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 };
+    let food = { x: 14, y: 10 };
+    let particles = [];
+    let score = 0, alive = true, lastStep = performance.now(), rafId = 0;
+    const stepMs = game.cfg.speed || 100;
+    const isWrap = game.cfg.mode === 'wrap';
+
+    const onKey = (e) => {
+      if ((e.key === 'ArrowUp' || e.key === 'w') && dir.y === 0) nextDir = { x: 0, y: -1 };
+      if ((e.key === 'ArrowDown' || e.key === 's') && dir.y === 0) nextDir = { x: 0, y: 1 };
+      if ((e.key === 'ArrowLeft' || e.key === 'a') && dir.x === 0) nextDir = { x: -1, y: 0 };
+      if ((e.key === 'ArrowRight' || e.key === 'd') && dir.x === 0) nextDir = { x: 1, y: 0 };
+    };
+    window.addEventListener('keydown', onKey);
+
+    const spawnBurst = (gx, gy, col) => {
+      for (let i = 0; i < 12; i++) {
+        const ang = (Math.PI * 2 * i) / 12;
+        particles.push({ x: gx * grid + 9.5, y: gy * grid + 9.5, vx: Math.cos(ang) * 2.5, vy: Math.sin(ang) * 2.5, life: 1, col });
+      }
+    };
+
+    const loop = (ts) => {
+      if (!alive) return;
+      rafId = requestAnimationFrame(loop);
+      if (ts - lastStep >= stepMs) {
+        lastStep = ts;
+        prevSnake = snake.map(s => ({ ...s }));
+        dir = nextDir;
+        let hx = snake[0].x + dir.x;
+        let hy = snake[0].y + dir.y;
+        if (isWrap) {
+          hx = (hx + cells) % cells;
+          hy = (hy + cells) % cells;
+        } else if (hx < 0 || hx >= cells || hy < 0 || hy >= cells) {
+          alive = false; SFX.lose(); setGameStatus('撞牆結束！點擊重玩'); return;
+        }
+        if (snake.some(s => s.x === hx && s.y === hy)) {
+          alive = false; SFX.lose(); setGameStatus('撞到身體結束！點擊重玩'); return;
+        }
+        snake.unshift({ x: hx, y: hy });
+        if (hx === food.x && hy === food.y) {
+          score += 50; reportGameScore(score); SFX.score();
+          spawnBurst(food.x, food.y, '#f87171');
+          food = { x: Math.floor(Math.random() * cells), y: Math.floor(Math.random() * cells) };
+        } else {
+          snake.pop();
+        }
+      }
+
+      const alpha = Math.min(1, (ts - lastStep) / stepMs);
+      ctx.fillStyle = '#070d19'; ctx.fillRect(0, 0, 380, 380);
+      // Subtle realistic grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < cells; i++) {
+        ctx.beginPath(); ctx.moveTo(i * grid, 0); ctx.lineTo(i * grid, 380); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * grid); ctx.lineTo(380, i * grid); ctx.stroke();
+      }
+
+      // Glowing realistic apple
+      const pulse = 7.5 + Math.sin(ts * 0.008) * 1.2;
+      const fx = food.x * grid + 9.5, fy = food.y * grid + 9.5;
+      const grad = ctx.createRadialGradient(fx - 2, fy - 2, 1, fx, fy, pulse + 4);
+      grad.addColorStop(0, '#fca5a5');
+      grad.addColorStop(0.5, '#ef4444');
+      grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(fx, fy, pulse + 4, 0, Math.PI * 2); ctx.fill();
+
+      // Smoothly interpolated snake segments
+      for (let i = snake.length - 1; i >= 0; i--) {
+        const cur = snake[i];
+        const prev = prevSnake[i] || cur;
+        const jumpWrap = Math.abs(cur.x - prev.x) > 1 || Math.abs(cur.y - prev.y) > 1;
+        const ix = jumpWrap ? cur.x : prev.x + (cur.x - prev.x) * alpha;
+        const iy = jumpWrap ? cur.y : prev.y + (cur.y - prev.y) * alpha;
+        const cx = ix * grid + 9.5, cy = iy * grid + 9.5;
+        ctx.fillStyle = i === 0 ? '#34d399' : (i % 2 === 0 ? '#10b981' : '#059669');
+        ctx.beginPath();
+        ctx.arc(cx, cy, i === 0 ? 8.8 : 7.8, 0, Math.PI * 2);
+        ctx.fill();
+        if (i === 0) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(cx + dir.x * 3 - dir.y * 3, cy + dir.y * 3 + dir.x * 3, 2, 0, Math.PI * 2);
+          ctx.arc(cx + dir.x * 3 + dir.y * 3, cy + dir.y * 3 - dir.x * 3, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Particles
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.life -= 0.04;
+        if (p.life > 0) {
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.col;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      });
+      particles = particles.filter(p => p.life > 0);
+    };
+    rafId = requestAnimationFrame(loop);
+    activeCleanup = () => { cancelAnimationFrame(rafId); window.removeEventListener('keydown', onKey); };
+    return;
+  }
+
+  // --- ENGINE B: REALISTIC 3D-BEVEL TETRIS WITH GHOST PIECE ---
+  if (eng === 'tetris') {
+    const canvas = document.createElement('canvas');
+    canvas.width = 240; canvas.height = 400;
+    canvas.className = 'game-canvas bg-slate-950 border border-slate-700 shadow-2xl';
+    stage.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const cols = 12, rows = 20, sz = 20;
+    const board = Array.from({ length: rows }, () => Array(cols).fill(0));
+    const shapes = [
+      [[1,1,1,1]],
+      [[1,1],[1,1]],
+      [[0,1,0],[1,1,1]],
+      [[1,0,0],[1,1,1]],
+      [[0,0,1],[1,1,1]],
+      [[1,1,0],[0,1,1]],
+      [[0,1,1],[1,1,0]]
+    ];
+    const colors = ['#06b6d4','#eab308','#a855f7','#f97316','#3b82f6','#ef4444','#22c55e'];
+    let cur = null, score = 0, alive = true, lastDrop = 0, rafId = 0;
+
+    const drawBevelBlock = (gx, gy, color, alpha = 1) => {
+      const x = gx * sz, y = gy * sz;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.fillRect(x + 1, y + 1, sz - 2, sz - 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(x + 1, y + 1, sz - 2, 3);
+      ctx.fillRect(x + 1, y + 1, 3, sz - 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(x + 1, y + sz - 4, sz - 2, 3);
+      ctx.restore();
+    };
+
+    const collide = (nx, ny, m) => {
+      for (let r = 0; r < m.length; r++) for (let c = 0; c < m[r].length; c++) {
+        if (m[r][c]) {
+          const bx = nx + c, by = ny + r;
+          if (bx < 0 || bx >= cols || by >= rows || (by >= 0 && board[by][bx])) return true;
+        }
+      }
+      return false;
+    };
+    const spawn = () => {
+      const idx = Math.floor(Math.random() * shapes.length);
+      cur = { m: shapes[idx].map(r => [...r]), c: colors[idx], x: 4, y: 0 };
+      if (collide(cur.x, cur.y, cur.m)) { alive = false; SFX.lose(); setGameStatus('方塊堆滿結束！'); }
+    };
+    const rotate = (m) => m[0].map((_, i) => m.map(row => row[i]).reverse());
+    const merge = () => {
+      cur.m.forEach((row, r) => row.forEach((v, c) => { if (v && cur.y + r >= 0) board[cur.y + r][cur.x + c] = cur.c; }));
+      let cleared = 0;
+      for (let r = rows - 1; r >= 0; r--) {
+        if (board[r].every(cell => cell !== 0)) {
+          board.splice(r, 1);
+          board.unshift(Array(cols).fill(0));
+          cleared++; r++;
+        }
+      }
+      if (cleared > 0) { score += cleared * 150; reportGameScore(score); SFX.score(); }
+      spawn();
+    };
+
+    const onKey = (e) => {
+      if (!alive || !cur) return;
+      if (e.key === 'ArrowLeft' && !collide(cur.x - 1, cur.y, cur.m)) { cur.x--; SFX.click(); }
+      if (e.key === 'ArrowRight' && !collide(cur.x + 1, cur.y, cur.m)) { cur.x++; SFX.click(); }
+      if (e.key === 'ArrowDown' && !collide(cur.x, cur.y + 1, cur.m)) cur.y++;
+      if (e.key === 'ArrowUp' || e.key === ' ' || e.key === 'z') {
+        const rot = rotate(cur.m);
+        if (!collide(cur.x, cur.y, rot)) { cur.m = rot; SFX.click(); }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    spawn();
+
+    const loop = (ts) => {
+      if (!alive) return;
+      rafId = requestAnimationFrame(loop);
+      if (ts - lastDrop > 400) {
+        lastDrop = ts;
+        if (!collide(cur.x, cur.y + 1, cur.m)) cur.y++;
+        else merge();
+      }
+      ctx.fillStyle = '#060b16'; ctx.fillRect(0, 0, 240, 400);
+      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      for (let c = 1; c < cols; c++) { ctx.beginPath(); ctx.moveTo(c * sz, 0); ctx.lineTo(c * sz, 400); ctx.stroke(); }
+      board.forEach((row, r) => row.forEach((col, c) => { if (col) drawBevelBlock(c, r, col, 1); }));
+      if (cur) {
+        let ghostY = cur.y;
+        while (!collide(cur.x, ghostY + 1, cur.m)) ghostY++;
+        cur.m.forEach((row, r) => row.forEach((v, c) => {
+          if (v) {
+            drawBevelBlock(cur.x + c, ghostY + r, cur.c, 0.22);
+            drawBevelBlock(cur.x + c, cur.y + r, cur.c, 1);
+          }
+        }));
+      }
+    };
+    rafId = requestAnimationFrame(loop);
+    activeCleanup = () => { cancelAnimationFrame(rafId); window.removeEventListener('keydown', onKey); };
+    return;
+  }
+
+  // --- ENGINE G: SHOOTER ---
+  if (eng === 'shooter') {
+    const canvas = document.createElement('canvas');
+    canvas.width = 400; canvas.height = 360;
+    canvas.className = 'game-canvas bg-slate-950 border border-slate-700';
+    stage.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    let px = 185, score = 0, rafId = 0;
+    const bullets = [];
+    const enemies = Array.from({ length: 8 }, (_, i) => ({ x: 30 + (i % 4) * 90, y: 30 + Math.floor(i / 4) * 45, vy: 0.6 }));
+
+    const shoot = () => { bullets.push({ x: px + 14, y: 310 }); SFX.click(); };
+    canvas.addEventListener('click', shoot);
+    const onKey = (e) => {
+      if (e.key === 'ArrowLeft') px = Math.max(10, px - 22);
+      if (e.key === 'ArrowRight') px = Math.min(360, px + 22);
+      if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); shoot(); }
+    };
+    window.addEventListener('keydown', onKey);
+
+    const loop = () => {
+      rafId = requestAnimationFrame(loop);
+      bullets.forEach(b => b.y -= 7);
+      enemies.forEach(en => {
+        en.y += en.vy;
+        if (en.y > 350) { en.y = 20; en.x = 20 + Math.random() * 340; }
+        bullets.forEach(b => {
+          if (Math.abs(b.x - (en.x + 15)) < 20 && Math.abs(b.y - (en.y + 15)) < 20) {
+            b.y = -50;
+            en.y = 15;
+            en.x = 20 + Math.random() * 340;
+            score += 80; reportGameScore(score); SFX.score();
+          }
+        });
+      });
+
+      ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, 400, 360);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(px, 320, 30, 22);
+      ctx.fillStyle = '#facc15'; bullets.forEach(b => { if (b.y > 0) ctx.fillRect(b.x, b.y, 4, 12); });
+      ctx.fillStyle = '#f43f5e'; enemies.forEach(en => ctx.fillRect(en.x, en.y, 30, 24));
+    };
+    rafId = requestAnimationFrame(loop);
+    activeCleanup = () => { cancelAnimationFrame(rafId); window.removeEventListener('keydown', onKey); };
+    return;
+  }
+
+  // --- ENGINE H: GOMOKU & TIC-TAC-TOE ---
+  if (eng === 'board_grid') {
+    const N = game.cfg.size || 13;
+    const isTTT = game.cfg.mode === 'ttt';
+    const winLen = isTTT ? 3 : 5;
+    const board = Array.from({ length: N }, () => Array(N).fill(0));
+    let score = 0, over = false;
+    const box = document.createElement('div');
+    box.className = 'bg-amber-900/60 border border-amber-700 rounded-2xl p-2 grid gap-1';
+    box.style.gridTemplateColumns = `repeat(${N}, minmax(0, 1fr))`;
+    stage.appendChild(box);
+
+    const checkWin = (r, c, p) => {
+      const dirs = [[1,0],[0,1],[1,1],[1,-1]];
+      return dirs.some(([dr, dc]) => {
+        let cnt = 1;
+        for (let s = 1; s < winLen; s++) { if (board[r + dr * s]?.[c + dc * s] === p) cnt++; else break; }
+        for (let s = 1; s < winLen; s++) { if (board[r - dr * s]?.[c - dc * s] === p) cnt++; else break; }
+        return cnt >= winLen;
+      });
+    };
+
+    const renderBoard = () => {
+      box.innerHTML = '';
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        const btn = document.createElement('button');
+        btn.className = `${isTTT ? 'w-20 h-20 text-3xl' : 'w-6 h-6 sm:w-7 sm:h-7 text-xs'} rounded bg-amber-200/90 hover:bg-amber-100 flex items-center justify-center font-bold shadow-sm`;
+        btn.textContent = board[r][c] === 1 ? '⚫' : (board[r][c] === 2 ? '⚪' : '');
+        btn.onclick = () => {
+          if (over || board[r][c] !== 0) return;
+          board[r][c] = 1; score += 25; reportGameScore(score); SFX.click();
+          if (checkWin(r, c, 1)) { over = true; score += 500; reportGameScore(score); SFX.win(); setGameStatus('恭喜你獲勝！'); renderBoard(); return; }
+          const empties = [];
+          for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) if (board[rr][cc] === 0) empties.push([rr, cc]);
+          if (empties.length) {
+            const [ar, ac] = empties[Math.floor(Math.random() * empties.length)];
+            board[ar][ac] = 2;
+            if (checkWin(ar, ac, 2)) { over = true; SFX.lose(); setGameStatus('電腦連成一線！'); }
+          }
+          renderBoard();
+        };
+        box.appendChild(btn);
+      }
+    };
+    renderBoard();
+    return;
+  }
+
+  // --- ENGINE I: CONNECT 4 ---
+  if (eng === 'connect4') {
+    const R = 6, C = 7;
+    const grid = Array.from({ length: R }, () => Array(C).fill(0));
+    let score = 0, over = false;
+    const box = document.createElement('div');
+    box.className = 'bg-blue-900 border border-blue-600 rounded-2xl p-3 grid grid-cols-7 gap-2';
+    stage.appendChild(box);
+
+    const dropAt = (col, player) => {
+      for (let r = R - 1; r >= 0; r--) {
+        if (grid[r][col] === 0) { grid[r][col] = player; return r; }
+      }
+      return -1;
+    };
+    const renderC4 = () => {
+      box.innerHTML = '';
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+        const cell = document.createElement('button');
+        cell.className = `w-9 h-9 sm:w-11 sm:h-11 rounded-full border-2 border-blue-950 transition ${grid[r][c] === 1 ? 'bg-rose-500' : (grid[r][c] === 2 ? 'bg-amber-400' : 'bg-slate-950')}`;
+        cell.onclick = () => {
+          if (over) return;
+          if (dropAt(c, 1) === -1) return;
+          score += 40; reportGameScore(score); SFX.score();
+          const validCols = [0,1,2,3,4,5,6].filter(cc => grid[0][cc] === 0);
+          if (validCols.length) dropAt(validCols[Math.floor(Math.random() * validCols.length)], 2);
+          renderC4();
+        };
+        box.appendChild(cell);
+      }
+    };
+    renderC4();
+    return;
+  }
+
+  // --- ENGINE J: MINESWEEPER ---
+  if (eng === 'minesweeper') {
+    const R = game.cfg.rows || 9, C = game.cfg.cols || 9, M = game.cfg.mines || 10;
+    const mines = new Set();
+    while (mines.size < M) mines.add(Math.floor(Math.random() * R * C));
+    const revealed = new Set();
+    let score = 0, over = false;
+    const box = document.createElement('div');
+    box.className = 'bg-slate-800 border border-slate-600 rounded-2xl p-2 grid gap-1';
+    box.style.gridTemplateColumns = `repeat(${C}, minmax(0, 1fr))`;
+    stage.appendChild(box);
+
+    const countAdj = (r, c) => {
+      let n = 0;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < R && nc >= 0 && nc < C && mines.has(nr * C + nc)) n++;
+      }
+      return n;
+    };
+    const renderMines = () => {
+      box.innerHTML = '';
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+        const idx = r * C + c;
+        const btn = document.createElement('button');
+        const isRev = revealed.has(idx);
+        btn.className = `w-7 h-7 sm:w-8 sm:h-8 rounded font-bold text-xs flex items-center justify-center ${isRev ? 'bg-slate-900 text-emerald-400' : 'bg-slate-700 hover:bg-slate-600'}`;
+        if (isRev) btn.textContent = mines.has(idx) ? '💣' : (countAdj(r, c) || '');
+        btn.onclick = () => {
+          if (over || isRev) return;
+          revealed.add(idx);
+          if (mines.has(idx)) { over = true; SFX.lose(); setGameStatus('踩到地雷了！'); }
+          else { score += 45; reportGameScore(score); SFX.score(); }
+          renderMines();
+        };
+        box.appendChild(btn);
+      }
+    };
+    renderMines();
+    return;
+  }
+
+  // --- ENGINE K: MEMORY MATCH ---
+  if (eng === 'memory') {
+    const emojis = ['🍎','🚀','💎','🦊','🎮','🌟','🍀','🔥'];
+    const deck = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+    let flipped = [], matched = new Set(), score = 0;
+    const box = document.createElement('div');
+    box.className = 'grid grid-cols-4 gap-2.5 w-full max-w-xs';
+    stage.appendChild(box);
+
+    const renderCards = () => {
+      box.innerHTML = deck.map((em, i) => {
+        const show = flipped.includes(i) || matched.has(i);
+        return `<button data-i="${i}" class="h-16 rounded-xl text-2xl font-bold flex items-center justify-center transition ${show ? 'bg-indigo-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-400'}">${show ? em : '❓'}</button>`;
+      }).join('');
+      box.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.i);
+          if (flipped.length >= 2 || flipped.includes(i) || matched.has(i)) return;
+          flipped.push(i); SFX.click(); renderCards();
+          if (flipped.length === 2) {
+            const [a, b] = flipped;
+            if (deck[a] === deck[b]) {
+              matched.add(a); matched.add(b); flipped = [];
+              score += 120; reportGameScore(score); SFX.score(); renderCards();
+            } else {
+              setTimeout(() => { flipped = []; renderCards(); }, 550);
+            }
+          }
+        };
+      });
+    };
+    renderCards();
+    return;
+  }
+
+  // --- ENGINE L: 15-PUZZLE & BLACKJACK ---
+  if (eng === 'puzzle15') {
+    let tiles = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,0,15];
+    let score = 0;
+    const box = document.createElement('div');
+    box.className = 'grid grid-cols-4 gap-2 w-full max-w-xs bg-slate-900 p-3 rounded-2xl border border-slate-700';
+    stage.appendChild(box);
+    const renderP15 = () => {
+      box.innerHTML = tiles.map((v, i) => `
+        <button data-i="${i}" class="h-16 rounded-xl font-extrabold text-xl ${v === 0 ? 'bg-slate-950' : 'bg-teal-600 hover:bg-teal-500 text-white shadow'}">${v || ''}</button>
+      `).join('');
+      box.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.i);
+          const z = tiles.indexOf(0);
+          const adj = (Math.abs(Math.floor(i / 4) - Math.floor(z / 4)) + Math.abs((i % 4) - (z % 4))) === 1;
+          if (adj) {
+            [tiles[i], tiles[z]] = [tiles[z], tiles[i]];
+            score += 30; reportGameScore(score); SFX.click(); renderP15();
+          }
+        };
+      });
+    };
+    renderP15();
+    return;
+  }
+
+  if (eng === 'blackjack') {
+    let player = [Math.ceil(Math.random() * 10), Math.ceil(Math.random() * 10)];
+    let score = 0;
+    const box = document.createElement('div');
+    box.className = 'w-full max-w-sm bg-emerald-950/80 border border-emerald-700 rounded-2xl p-5 flex flex-col items-center gap-4 text-center';
+    stage.appendChild(box);
+    const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+    const renderBJ = () => {
+      const total = sum(player);
+      box.innerHTML = `
+        <div class="text-sm text-emerald-300">目前手牌點數</div>
+        <div class="text-4xl font-extrabold font-mono text-white">${total} <span class="text-sm text-slate-300">(${player.join(' + ')})</span></div>
+        <div class="flex gap-3 w-full">
+          <button id="bjHit" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">要牌 (Hit)</button>
+          <button id="bjStand" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold">結算 (Stand)</button>
+        </div>
+      `;
+      box.querySelector('#bjHit').onclick = () => {
+        player.push(Math.ceil(Math.random() * 10));
+        if (sum(player) > 21) {
+          SFX.lose(); setGameStatus('爆牌了！重新發牌');
+          player = [Math.ceil(Math.random() * 10), Math.ceil(Math.random() * 10)];
+        } else { SFX.click(); }
+        renderBJ();
+      };
+      box.querySelector('#bjStand').onclick = () => {
+        const pt = sum(player);
+        const dealer = 16 + Math.floor(Math.random() * 6);
+        if (pt <= 21 && (dealer > 21 || pt >= dealer)) {
+          score += pt * 20; reportGameScore(score); SFX.win(); setGameStatus(`贏過莊家 (${dealer}點)！`);
+        } else {
+          SFX.lose(); setGameStatus(`莊家 ${dealer} 點勝出！`);
+        }
+        player = [Math.ceil(Math.random() * 10), Math.ceil(Math.random() * 10)];
+        renderBJ();
+      };
+    };
+    renderBJ();
+    return;
+  }
+
+  // --- ENGINE M: GOLD MINER SWING HOOK ---
+  if (eng === 'hook') {
+    const canvas = document.createElement('canvas');
+    canvas.width = 400; canvas.height = 360;
+    canvas.className = 'game-canvas bg-amber-950/80 border border-amber-700';
+    stage.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    let angle = 0, dir = 1, state = 'swing', len = 45, score = 0, rafId = 0;
+    let nuggets = Array.from({ length: 7 }, () => ({
+      x: 50 + Math.random() * 300,
+      y: 130 + Math.random() * 190,
+      r: 12 + Math.random() * 10,
+      val: 150
+    }));
+    let caught = null;
+
+    const fireHook = () => {
+      if (state === 'swing') { state = 'extend'; SFX.click(); }
+    };
+    canvas.addEventListener('click', fireHook);
+    const onKey = (e) => { if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); fireHook(); } };
+    window.addEventListener('keydown', onKey);
+
+    const loop = () => {
+      rafId = requestAnimationFrame(loop);
+      const ox = 200, oy = 35;
+      if (state === 'swing') {
+        angle += 0.032 * dir;
+        if (angle > 1.25 || angle < -1.25) dir *= -1;
+      } else if (state === 'extend') {
+        len += 7;
+        const hx = ox + Math.sin(angle) * len;
+        const hy = oy + Math.cos(angle) * len;
+        for (let i = 0; i < nuggets.length; i++) {
+          const n = nuggets[i];
+          if (Math.hypot(hx - n.x, hy - n.y) < n.r + 8) {
+            caught = n;
+            nuggets.splice(i, 1);
+            state = 'retract';
+            break;
+          }
+        }
+        if (hx < 0 || hx > 400 || hy > 360) state = 'retract';
+      } else if (state === 'retract') {
+        len -= caught ? 4 : 8;
+        if (len <= 45) {
+          len = 45;
+          if (caught) {
+            score += caught.val;
+            reportGameScore(score);
+            SFX.score();
+            caught = null;
+          }
+          if (nuggets.length === 0) {
+            nuggets = Array.from({ length: 7 }, () => ({
+              x: 50 + Math.random() * 300,
+              y: 130 + Math.random() * 190,
+              r: 12 + Math.random() * 10,
+              val: 180
+            }));
+          }
+          state = 'swing';
+        }
+      }
+
+      const hx = ox + Math.sin(angle) * len;
+      const hy = oy + Math.cos(angle) * len;
+
+      ctx.fillStyle = '#1c1917'; ctx.fillRect(0, 0, 400, 360);
+      ctx.fillStyle = '#451a03'; ctx.fillRect(0, 45, 400, 315);
+      nuggets.forEach(n => {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(hx, hy, 7, 0, Math.PI * 2); ctx.fill();
+      if (caught) {
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(hx, hy + 10, caught.r, 0, Math.PI * 2); ctx.fill();
+      }
+    };
+    rafId = requestAnimationFrame(loop);
+    activeCleanup = () => { cancelAnimationFrame(rafId); window.removeEventListener('keydown', onKey); };
+    return;
+  }
+
+  // --- ENGINE N: PIANO TILES / RHYTHM TAP ---
+  if (eng === 'pianotiles') {
+    let score = 0;
+    let targetCol = Math.floor(Math.random() * 4);
+    const box = document.createElement('div');
+    box.className = 'grid grid-cols-4 gap-2 w-full max-w-xs bg-slate-950 p-3 rounded-2xl border border-slate-700';
+    stage.appendChild(box);
+    const renderTiles = () => {
+      box.innerHTML = [0, 1, 2, 3].map(c => `
+        <button data-c="${c}" class="h-44 rounded-xl border transition font-bold text-lg ${c === targetCol ? 'bg-indigo-500 hover:bg-indigo-400 border-indigo-300 text-white shadow-lg' : 'bg-slate-900 border-slate-800 text-slate-600'}">${c === targetCol ? '🎵' : ''}</button>
+      `).join('');
+      box.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          const c = Number(btn.dataset.c);
+          if (c === targetCol) {
+            score += 45;
+            reportGameScore(score);
+            SFX.tone([261.6, 329.6, 392, 523.2][c], 0.12, 'triangle', 0.1);
+            targetCol = Math.floor(Math.random() * 4);
+            renderTiles();
+          } else {
+            SFX.lose();
+            setGameStatus('按錯琴鍵了！繼續挑戰');
+          }
+        };
+      });
+    };
+    renderTiles();
+    return;
+  }
+
+  // --- ENGINE O: WHAC-A-MOLE / TARGET TAP ---
+  if (eng === 'whac' || eng === 'aim') {
+    let score = 0;
+    let activeIdx = Math.floor(Math.random() * 9);
+    const box = document.createElement('div');
+    box.className = 'grid grid-cols-3 gap-3 w-full max-w-xs bg-slate-900 p-4 rounded-2xl border border-slate-700';
+    stage.appendChild(box);
+    const renderWhac = () => {
+      box.innerHTML = Array.from({ length: 9 }, (_, i) => `
+        <button data-i="${i}" class="h-20 rounded-2xl text-3xl flex items-center justify-center transition ${i === activeIdx ? 'bg-amber-500 hover:bg-amber-400 shadow-lg scale-105' : 'bg-slate-800 text-slate-600'}">${i === activeIdx ? '🐹' : '🕳️'}</button>
+      `).join('');
+      box.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          if (Number(btn.dataset.i) === activeIdx) {
+            score += 65; reportGameScore(score); SFX.score();
+            activeIdx = Math.floor(Math.random() * 9);
+            renderWhac();
+          } else {
+            SFX.hit();
+          }
+        };
+      });
+    };
+    renderWhac();
+    return;
+  }
+
+  // --- ENGINE P: CATCHER / FALLBACK ---
+  const canvas = document.createElement('canvas');
+  canvas.width = 400; canvas.height = 360;
+  canvas.className = 'game-canvas bg-slate-900 border border-slate-700';
+  stage.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  let px = 175, score = 0, rafId = 0;
+  const items = Array.from({ length: 5 }, () => ({ x: Math.random() * 360 + 20, y: -Math.random() * 300, vy: 2.5 + Math.random() * 2 }));
+  const onMove = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    px = Math.max(25, Math.min(375, ((cx - rect.left) / rect.width) * 400));
+  };
+  canvas.addEventListener('mousemove', onMove);
+  canvas.addEventListener('touchmove', onMove, { passive: true });
+
+  const loop = () => {
+    rafId = requestAnimationFrame(loop);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 400, 360);
+    items.forEach(it => {
+      it.y += it.vy;
+      if (Math.abs(it.x - px) < 34 && Math.abs(it.y - 325) < 20) {
+        score += 50; reportGameScore(score); SFX.score();
+        it.y = -20; it.x = Math.random() * 360 + 20;
+      } else if (it.y > 370) {
+        it.y = -20; it.x = Math.random() * 360 + 20;
+      }
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(it.x, it.y, 10, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(px - 30, 320, 60, 14);
+  };
+  rafId = requestAnimationFrame(loop);
+  activeCleanup = () => cancelAnimationFrame(rafId);
+}
+
+// ============================================================================
+// 7. BOOTSTRAP & INITIALIZATION
+// ============================================================================
+window.addEventListener('DOMContentLoaded', () => {
+  loadLocalAllState();
+  leaderboardList = (window.loadLocalLeaderboard ? window.loadLocalLeaderboard() : []) || [];
+  applyBackgroundTheme(selectedBgIndex);
+  changeLanguage(currentLang);
+  updateWalletUI();
+  updateBgmUI();
+  renderSidebar();
+  renderFolder();
+  startBgmLoop();
+});
+</script>
+</body>
+</html>
